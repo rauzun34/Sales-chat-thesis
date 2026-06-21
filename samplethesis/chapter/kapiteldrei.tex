@@ -1,0 +1,157 @@
+%!TEX root = ../main.tex
+\chapter{Stand der Technik}
+\label{cha:StandDerTechnik}
+
+Dieses Kapitel stellt etablierte Studien und aktuelle Entwicklungen
+im Bereich KI-gestützter Gesprächssysteme für Medizin, Zahnmedizin
+und digitalen Vertrieb vor. Chatbots in der Gesundheitsbranche waren
+traditionell regelbasierte Systeme mit festgelegten Entscheidungsbäumen,
+die fundierte Programmierkenntnisse und aufwändige manuelle Pflege
+erforderten \cite{Laranjo2018}. Mit dem Aufkommen großer Sprachmodelle
+(LLMs) hat jedoch ein Paradigmenwechsel stattgefunden, der die
+Entwicklung autonomer, konversationeller Beratungssysteme vorangetrieben
+hat \cite{OpenAI2023}.
+
+Frühe Ansätze zur Automatisierung der Patientenberatung konzentrierten
+sich primär auf Terminbuchung und einfache FAQ-Systeme. \citet{Laranjo2018}
+beschreiben in ihrer umfassenden Übersicht die Entwicklung
+konversationeller Agenten im Gesundheitswesen und heben hervor, dass
+erste Systeme wie \textit{Babylon Health} oder \textit{Ada Health}
+zwar strukturierte Symptomabfragen ermöglichten, aber keine flexible,
+natürlichsprachliche Interaktion boten. Die Autoren identifizieren
+fehlende Personalisierung und die Unfähigkeit, komplexe medizinische
+Sachverhalte kontextuell zu erläutern, als zentrale Schwächen dieser
+Generation.
+
+Eine weitere relevante Studie untersuchte den Einsatz von
+Chatbot-Technologien im Bereich des medizinischen Tourismus. Dabei
+zeigte sich, dass Patienten, die via digitaler Kanäle beraten wurden,
+höhere Konversionsraten aufwiesen, wenn die Kommunikation empathisch,
+individuell und unmittelbar erfolgte \cite{Dalstrom2012}. Gleichzeitig
+wurden die hohen Personalkosten und die eingeschränkte Verfügbarkeit
+menschlicher Berater als größte Hürden für eine skalierbare
+Patientenakquise identifiziert.
+
+Im Bereich verkaufsorientierter Dialogsysteme untersuchten
+\citet{Gnewuch2017}, unter welchen Bedingungen Nutzer KI-gestützte
+Verkaufsassistenten als vertrauenswürdig und kompetent wahrnehmen.
+Die Autoren kommen zu dem Schluss, dass eine konsistente Persona,
+transparente Preiskommunikation und ein strukturierter Gesprächsfluss
+entscheidend für die Akzeptanz solcher Systeme sind -- Anforderungen,
+die in den frühen regelbasierten Systemen nicht erfüllt wurden.
+
+Mit der Einführung von GPT-4 \cite{OpenAI2023} und ähnlichen
+Großsprachmodellen entstanden erste Anwendungen, die medizinische
+Fachfragen auf Expert:innenniveau beantworten können. Küng et al.
+zeigten, dass GPT-4 das US-amerikanische Medizinlizenzexamen (USMLE)
+mit Bestnoten bestand \cite{Kung2023}. Im zahnmedizinischen Kontext
+demonstrierten erste Pilotprojekte wie \textit{Pearl} und
+\textit{VideaHealth} das Potenzial von KI für die Röntgenbildanalyse,
+adressieren jedoch primär die klinische Diagnostik und nicht die
+Patientenakquise oder Verkaufsberatung.
+
+Zusammenfassend lassen sich aus der Analyse des Forschungsstands
+vier zentrale \textit{Forschungslücken} identifizieren, die in den
+bestehenden Arbeiten nicht oder nur unzureichend adressiert werden:
+
+\begin{enumerate}
+    \item \textbf{Fehlende Spezialisierung auf Dental-Verkauf:}
+    Bestehende medizinische Chatbots sind informativ konzipiert
+    (FAQ-Bot) und verfolgen keine aktive Verkaufsstrategie. Sie
+    führen keine strukturierte Einwandbehandlung durch und
+    integrieren keine verkaufspsychologischen Prinzipien
+    \cite{Laranjo2018}.
+
+    \item \textbf{Fehlende RAG-Integration mit echten Patientengesprächen:}
+    Kein bekanntes kommerzielles Dental-Chatbot-System nutzt
+    historische, reale Patientengespräche als Wissensquelle für
+    eine RAG-Pipeline. Dieses institutionelle Gedächtnis -- wie
+    die Klinik in der Vergangenheit auf ähnliche Fragen geantwortet
+    hat -- bleibt in bestehenden Systemen ungenutzt.
+
+    \item \textbf{Fehlende medizinische Kontraindikationslogik:}
+    Allgemeine Verkaufschatbots führen keine Prüfung medizinischer
+    Kontraindikationen durch. Im Dentalbereich ist dies jedoch
+    essentiell -- etwa die Verweigerung einer Implantatbehandlung
+    bei unkontrolliertem Diabetes (HbA1c\,$>\,$8{,}5\,\%).
+
+    \item \textbf{Fehlende dynamische Behandlungsplan-Präsentation:}
+    Bestehende Lösungen zeigen Patienten keine visuellen
+    Behandlungspläne mit aktuell konfigurierbaren Preisen.
+    Die Trennung von Bildinhalten und dynamischen Preisdaten
+    -- realisiert über eine editierbare JSON-Konfigurationsdatei
+    -- ist in keinem der untersuchten Systeme implementiert.
+\end{enumerate}
+
+Der in dieser Arbeit entwickelte Ansatz adressiert diese vier
+Lücken gezielt: Eine \textit{RAG-Pipeline} auf Basis realer
+WhatsApp-Patientengespräche ergänzt das LLM um klinikspezifisches
+Erfahrungswissen. Ein \textit{strukturierter Gesprächsfluss} mit
+integrierter Verkaufspsychologie nach Cialdini führt Patienten
+empathisch zur Entscheidung. Die \textit{HbA1c-Kontraindikationsregel}
+stellt medizinische Sicherheit sicher. Und ein
+\textit{dynamisches Preissystem} über \texttt{prices.json} ermöglicht
+die Aktualisierung aller Preise ohne Code-Änderung.
+
+Im Folgenden werden die besprochenen Systeme in
+Tabelle~\ref{tab:StateOfTheArt} zusammengefasst und dem in dieser
+Arbeit vorgeschlagenen Ansatz gegenübergestellt.
+
+\begin{table}[!htb]
+\centering
+\small
+\renewcommand{\arraystretch}{1.4}
+\setlength{\extrarowheight}{3pt}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{2.8cm}
+                              |>{\raggedright\arraybackslash}X
+                              |>{\raggedright\arraybackslash}X
+                              |>{\raggedright\arraybackslash}X
+                              |>{\raggedright\arraybackslash}X|}
+\hline
+\rowcolor{gray!25}
+\textbf{System / Studie} &
+\textbf{Technologie} &
+\textbf{Kernfunktion} &
+\textbf{Besonderheiten} &
+\textbf{Limitationen} \\
+\hline
+Regelbasierte Dental-Chatbots \cite{Laranjo2018} &
+Entscheidungsbäume, Keyword-Matching &
+Terminbuchung, FAQ &
+Keine API-Abhängigkeit &
+Kein NLU, keine Personalisierung \\
+\hline
+Babylon Health / Ada Health \cite{Laranjo2018} &
+NLP + Symptom-Checker &
+Symptomabfrage, Triage &
+Medizinisch validiert &
+Kein Verkaufsfokus, kein Dental-Kontext \\
+\hline
+Allgemeine LLM-Chatbots (ChatGPT) \cite{OpenAI2023} &
+GPT-4 / GPT-4o &
+Allgemeine Konversation &
+Breites Weltwissen &
+Kein klinikspezifisches Wissen, keine Behandlungspläne \\
+\hline
+Dental-Bild-KI (Pearl, Overjet) \cite{Kung2023} &
+Computer Vision, CNNs &
+Röntgenbildanalyse, Karieserkennung &
+Hohe diagnostische Genauigkeit &
+Kein Patientendialog, kein Verkauf \\
+\hline
+Verkaufs-Chatbots (Drift, Intercom) \cite{Gnewuch2017} &
+Regelbasiert + LLM &
+Lead-Generierung, Support &
+CRM-Integration &
+Kein Medizin-/Dentalkontext \\
+\hline
+\textbf{Reyna (diese Arbeit)} &
+\textbf{LangGraph ReAct-Agent (GPT-4o-mini, RAG)} &
+\textbf{Strukturierte Dental-Beratung, Behandlungsplan-Routing, Verkaufspsychologie} &
+\textbf{RAG auf echten Gesprächen, HbA1c-Regel, dynamische Preise} &
+\textbf{Einzelbenutzer, kein HTTPS, Sprachassistent deaktiviert} \\
+\hline
+\end{tabularx}
+\caption{Vergleich bestehender Systeme und des in dieser Arbeit entwickelten Ansatzes}
+\label{tab:StateOfTheArt}
+\end{table}

@@ -1,0 +1,147 @@
+%!TEX root = main.tex
+% ─────────────────────────────────────────────────────────────────────────────
+%  Reyna Dental — Bachelorarbeit
+%  Raziye Uzun | Türkisch-Deutsche Universität | Juni 2026
+% ─────────────────────────────────────────────────────────────────────────────
+\documentclass[
+  12pt,
+  a4paper,
+  twoside=false,
+  headings=normal,
+  numbers=noenddot,
+  parskip=half
+]{scrreprt}
+
+% ── Sprache & Kodierung ──────────────────────────────────────────────────────
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage{csquotes}
+
+% ── Schrift ──────────────────────────────────────────────────────────────────
+\usepackage{lmodern}
+
+% ── Seitengeometrie ─────────────────────────────────────────────────────────
+\usepackage[
+  left=3cm, right=2.5cm,
+  top=2.5cm, bottom=2.5cm,
+  includeheadfoot
+]{geometry}
+
+% ── Kopf- und Fußzeilen ──────────────────────────────────────────────────────
+\usepackage[headsepline]{scrlayer-scrpage}
+\pagestyle{scrheadings}
+\clearpairofpagestyles
+\ohead{\headmark}
+\ofoot{\pagemark}
+\automark[section]{chapter}
+
+% ── Farben ───────────────────────────────────────────────────────────────────
+\usepackage[dvipsnames,table]{xcolor}
+\definecolor{dentalblue}{RGB}{0, 90, 160}
+
+% ── Grafiken ─────────────────────────────────────────────────────────────────
+\usepackage{graphicx}
+\usepackage{float}
+\graphicspath{{./images/}}
+
+% ── Tabellen ─────────────────────────────────────────────────────────────────
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{longtable}
+\renewcommand{\arraystretch}{1.3}
+
+% ── Mathematik ───────────────────────────────────────────────────────────────
+\usepackage{amsmath}
+\usepackage{amssymb}
+
+% ── Listings (Code) ──────────────────────────────────────────────────────────
+\usepackage{listings}
+\lstset{
+  basicstyle=\small\ttfamily,
+  breaklines=true,
+  frame=single,
+  numbers=left,
+  numberstyle=\tiny,
+  keywordstyle=\color{dentalblue}\bfseries,
+  commentstyle=\color{gray},
+  stringstyle=\color{OliveGreen},
+  backgroundcolor=\color{gray!8},
+  captionpos=b,
+  xleftmargin=1em,
+  framexleftmargin=1em,
+}
+
+% ── Abbildungen & Tabellen Beschriftungen ────────────────────────────────────
+\usepackage[
+  font=small,
+  labelfont=bf,
+  justification=centering
+]{caption}
+
+% ── Hyperlinks ───────────────────────────────────────────────────────────────
+\usepackage[
+  colorlinks=true,
+  linkcolor=dentalblue,
+  citecolor=dentalblue,
+  urlcolor=dentalblue,
+  bookmarks=true,
+  bookmarksopen=true,
+  pdfauthor={Raziye Uzun},
+  pdftitle={Entwicklung eines autonomen KI-Verkaufsassistenten fuer die Dentalbranche},
+]{hyperref}
+
+% ── Literatur (natbib) ───────────────────────────────────────────────────────
+\usepackage[round,sort,comma,authoryear]{natbib}
+
+% ── Weitere Pakete ───────────────────────────────────────────────────────────
+\usepackage{microtype}
+\usepackage{setspace}
+\usepackage{parskip}
+\usepackage{enumitem}
+\usepackage{pdfpages}
+
+% ─────────────────────────────────────────────────────────────────────────────
+%  Zeilenabstand
+% ─────────────────────────────────────────────────────────────────────────────
+\setstretch{1.3}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\begin{document}
+
+% ── Titelseite ───────────────────────────────────────────────────────────────
+\pagenumbering{roman}
+\include{chapter/titelseite}
+
+% ── Kurzfassung / Abstract ───────────────────────────────────────────────────
+\pagestyle{plain}
+\include{chapter/abstract}
+
+% ── Inhaltsverzeichnis ───────────────────────────────────────────────────────
+\tableofcontents
+\newpage
+
+% ── Hauptteil ────────────────────────────────────────────────────────────────
+\pagenumbering{arabic}
+\pagestyle{scrheadings}
+
+\include{chapter/einleitung}
+\include{chapter/kapitelzwei}
+\include{chapter/kapiteldrei}
+\include{chapter/kapitelvier}
+\include{chapter/kapitalfünf}
+\include{chapter/kapitelsechs}
+\include{chapter/kapitelsieben}
+
+% ── Anhang ───────────────────────────────────────────────────────────────────
+\appendix
+\include{chapter/anhang}
+
+% ── Verzeichnisse & Literatur ────────────────────────────────────────────────
+\include{chapter/verzeichnisse}
+
+% ── Eidesstattliche Erklärung ────────────────────────────────────────────────
+\include{chapter/eid}
+
+\end{document}

@@ -1,0 +1,67 @@
+%!TEX root = ../main.tex
+\chapter*{Kurzfassung}
+
+Diese Bachelorarbeit beschreibt die Entwicklung von \textit{Reyna} -- einem autonomen,
+KI-gestützten Dental-Verkaufsassistenten für die Beratung internationaler Patienten
+im Bereich des Zahntourismus. Angesichts des wachsenden Bedarfs an rund um die Uhr
+verfügbaren, mehrsprachigen Beratungslösungen befasst sich die Arbeit mit dem Problem,
+dass die initiale Patientenberatung in Dentalzentren stark personalintensiv ist und
+häufig an Qualitätskonsistenz, Verfügbarkeit und verkaufspsychologischer Kompetenz
+mangelt.
+
+Das entwickelte System ermöglicht es Patienten, über eine chatbasierte Weboberfläche
+mit einer KI-Beraterin in natürlicher Sprache zu interagieren, die sie strukturiert
+durch eine sechsstufige Patientenaufnahme führt, den optimalen Behandlungsplan
+automatisch auswählt und mit Bild sowie aktuellem Preis präsentiert. Das System
+basiert auf dem ReAct-Agentenkonzept (\textit{Reasoning + Acting}) und wurde mit dem
+\textit{LangGraph}-Framework und dem Sprachmodell GPT-4o-mini über die
+OpenRouter-API implementiert. Der Agent verfügt über sieben spezialisierte Werkzeuge,
+darunter ein ChromaDB-gestütztes Retrieval-Augmented-Generation-Modul (RAG), das auf
+220 indexierten Chunks aus realen WhatsApp-Patientengesprächen basiert, sowie eine
+dynamische Preisauskunft aus einer editierbaren JSON-Konfigurationsdatei.
+
+Die Systemarchitektur folgt einem dreischichtigen Modell: Eine mit Next.js~15
+implementierte Webanwendung bildet die Präsentationsschicht, ein FastAPI-Server
+verarbeitet die Anwendungslogik, und die Agentenlogikschicht kapselt die gesamte
+KI-Intelligenz. Verkaufspsychologische Prinzipien nach Cialdini -- darunter Social
+Proof, FOMO und Verlustangst -- sowie strukturierte Einwandbehandlungsstrategien
+sind direkt im Systemprompt kodiert. Medizinische Kontraindikationen, insbesondere
+die HbA1c-Regel bei Diabetikern mit Implantatwunsch, werden vom Agenten autonom
+und korrekt behandelt.
+
+Die identifizierten Einschränkungen des Systems -- insbesondere die fehlende
+Mehrbenutzerunterstützung und der deaktivierte Sprachassistent -- bieten konkrete
+Ansatzpunkte für zukünftige Entwicklungen.
+
+\newpage
+\chapter*{Abstract}
+
+This bachelor's thesis presents the development of \textit{Reyna} -- an autonomous,
+AI-powered dental sales assistant designed for the consultation of international
+patients in the context of dental tourism. Given the growing demand for 24/7
+multilingual advisory solutions, this work addresses the challenge that initial
+patient consultation in dental centres is highly labour-intensive and frequently
+lacks quality consistency, availability, and sales-psychological competence.
+
+The developed system allows patients to interact with an AI consultant via a
+chat-based web interface in natural language. The assistant guides them through a
+structured six-step patient intake process, automatically selects the optimal
+treatment plan, and presents it with an image and current pricing. The system is
+based on the ReAct agent paradigm (\textit{Reasoning + Acting}) and was implemented
+using the \textit{LangGraph} framework and the GPT-4o-mini language model, accessed
+via the OpenRouter API. The agent is equipped with seven specialised tools, including
+a ChromaDB-backed Retrieval-Augmented Generation (RAG) module trained on 220 indexed
+chunks from real WhatsApp patient conversations, as well as dynamic pricing from an
+editable JSON configuration file.
+
+The system follows a three-tier architecture: a Next.js~15 web application forms
+the presentation layer, a FastAPI server handles the application logic, and the agent
+logic layer encapsulates all AI intelligence. Sales-psychological principles based on
+Cialdini -- including social proof, FOMO, and loss aversion -- as well as structured
+objection-handling strategies are encoded directly in the system prompt. Medical
+contraindications, in particular the HbA1c rule for diabetic patients requiring
+implants, are handled autonomously and correctly by the agent.
+
+The identified limitations of the system -- notably the lack of multi-user support
+and the disabled voice assistant -- provide concrete starting points for future
+development.

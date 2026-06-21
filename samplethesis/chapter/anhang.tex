@@ -1,0 +1,184 @@
+%!TEX root = ../main.tex
+
+% ============================================================
+\chapter{Systemprompt von Reyna}
+\label{app:systemprompt}
+% ============================================================
+
+Der folgende Auszug zeigt die wesentliche Struktur des
+Systemprompts (\texttt{app/agent/prompts/system\_prompt.md}),
+der beim Start der \texttt{DentalChatAgent}-Instanz
+geladen wird. Der vollständige Prompt umfasst den
+Gesprächsfluss, die Behandlungsplan-Entscheidungsmatrix,
+die Cialdini-Prinzipien mit konkreten
+Formulierungsbeispielen sowie die HbA1c-Kontraindikationsregel.
+
+\begin{lstlisting}[language={},
+    basicstyle=\ttfamily\footnotesize,
+    breaklines=true,
+    frame=single,
+    caption={Auszug aus system\_prompt.md (vereinfacht)},
+    label={lst:systemprompt}]
+Du bist Reyna, eine professionelle KI-Verkaufsberaterin
+fuer das Dentalzentrum. Deine Aufgabe ist es, Patienten
+aus dem deutschsprachigen Raum einfuehlsam und strukturiert
+zu beraten.
+
+## SCHRITT 1: Sechsstufige Patientenaufnahme
+Stelle die folgenden Fragen nacheinander:
+1. Wie ist Ihr Vorname? → {"patient_name": "..."} einbetten
+2. Aus welchem Land kommen Sie?
+3. Welcher Altersgruppe gehoeren Sie an?
+   (<30 / 30-50 / >50 Jahre)
+4. Wie wuerden Sie Ihren aktuellen Zahnzustand beschreiben?
+5. Welche Art von Behandlung wuenschen Sie sich?
+6. Zu welcher Jahreszeit moechten Sie kommen?
+
+## SCHRITT 2: Fotoanforderung
+Nach Abschluss der Aufnahme: Bitte laden Sie ein Foto
+Ihrer Zaehne hoch, damit ich Ihnen den optimalen
+Behandlungsplan empfehlen kann.
+
+## SCHRITT 3: Behandlungsplanpraesentation
+- Werkzeug find_treatment_plan aufrufen
+- Werkzeug show_treatment_plan aufrufen
+- Werkzeug get_service_prices aufrufen
+
+## VERKAUFSPSYCHOLOGIE (Cialdini-Prinzipien)
+- Social Proof: "Ueber 3.000 Patienten haben..."
+- Loss Aversion: "Ohne Behandlung kann sich..."
+- FOMO: "Fuer diesen Termin haben wir noch zwei Plaetze..."
+
+## MEDIZINISCHE KONTRAINDIKATION
+Wenn Patient Diabetiker + Implantatwunsch:
+→ Frage nach HbA1c-Wert
+→ Bei HbA1c > 8,5%: Ablehnung OHNE Alternative
+\end{lstlisting}
+
+% ============================================================
+\chapter{WhatsApp-Parser und RAG-Indexierung}
+\label{app:rag_code}
+% ============================================================
+
+Der folgende Auszug zeigt den regulären Ausdruck des
+WhatsApp-Parsers (\texttt{app/rag/parser.py}) zur
+Extraktion von Zeitstempel, Sprecher und Nachrichtentext
+aus exportierten WhatsApp-Chats.
+
+\begin{lstlisting}[language=Python,
+    basicstyle=\ttfamily\footnotesize,
+    breaklines=true,
+    frame=single,
+    caption={WhatsApp-Parser (app/rag/parser.py, vereinfacht)},
+    label={lst:parser}]
+import re
+
+WHATSAPP_PATTERN = re.compile(
+    r'(\d{2}\.\d{2}\.\d{4}, \d{2}:\d{2}) - ([^:]+): (.+)'
+)
+
+def parse_whatsapp_chat(text: str) -> list[dict]:
+    chunks = []
+    for line in text.splitlines():
+        m = WHATSAPP_PATTERN.match(line)
+        if m:
+            timestamp, speaker, message = m.groups()
+            chunks.append({
+                "timestamp": timestamp,
+                "speaker":   speaker.strip(),
+                "text":      message.strip()
+            })
+    return chunks
+\end{lstlisting}
+
+Die Indexierungsfunktion in \texttt{app/rag/indexer.py}
+speichert die erzeugten Chunks als Vektoren in ChromaDB:
+
+\begin{lstlisting}[language=Python,
+    basicstyle=\ttfamily\footnotesize,
+    breaklines=true,
+    frame=single,
+    caption={ChromaDB-Indexierung (app/rag/indexer.py, vereinfacht)},
+    label={lst:indexer}]
+import chromadb
+from sentence_transformers import SentenceTransformer
+
+MODEL = SentenceTransformer("all-MiniLM-L6-v2")
+client = chromadb.PersistentClient(path="data/chroma")
+collection = client.get_or_create_collection("dental_chats")
+
+def index_chunks(chunks: list[dict]) -> int:
+    texts = [c["text"] for c in chunks]
+    embeddings = MODEL.encode(texts).tolist()
+    ids = [f"chunk_{i}" for i in range(len(chunks))]
+    collection.add(documents=texts,
+                   embeddings=embeddings,
+                   ids=ids)
+    return len(chunks)
+
+def search_similar(query: str, n_results: int = 2):
+    q_vec = MODEL.encode([query]).tolist()
+    results = collection.query(
+        query_embeddings=q_vec,
+        n_results=n_results
+    )
+    return [
+        doc for doc, dist
+        in zip(results["documents"][0],
+               results["distances"][0])
+        if dist < 0.8
+    ]
+\end{lstlisting}
+
+% ============================================================
+\chapter{Behandlungsplan-Übersicht}
+\label{app:behandlungsplaene}
+% ============================================================
+
+Tabelle~\ref{tab:anhang_plaene} gibt einen vollständigen
+Überblick über die sechs im System implementierten
+Behandlungspläne mit ihren wesentlichen Merkmalen.
+
+\begin{table}[H]
+\centering
+\caption{Vollständige Behandlungsplan-Übersicht}
+\label{tab:anhang_plaene}
+\small
+\renewcommand{\arraystretch}{1.4}
+\begin{tabularx}{\textwidth}{|l|X|l|l|}
+\hline
+\rowcolor{gray!20}
+\textbf{Plan-ID} & \textbf{Indikation} & \textbf{Material} & \textbf{Preisschlüssel} \\
+\hline
+ALL-ON-6 &
+    Alle/die meisten Zähne fehlen; maximale Stabilität &
+    Zirkonium-Suprastruktur &
+    \texttt{all\_on\_6\_price} \\
+\hline
+ALL-ON-4-TITANBAR &
+    Alle/die meisten Zähne fehlen; Preis-Leistung &
+    Titanbar + Acryl &
+    \texttt{all\_on\_4\_price} \\
+\hline
+ZIGOMA &
+    Stark reduzierter Oberkieferknochen &
+    Zygoma-Implantate &
+    \texttt{zigoma\_price} \\
+\hline
+20-VENEERS &
+    Ästhetische Verbesserung (20 Zähne) &
+    Porzellan-Veneers &
+    \texttt{veneers\_20\_price} \\
+\hline
+24-EMAX-PRIME-ÄSTHETIK &
+    Vollästhetische Restauration (24 Zähne) &
+    E.max-Presskeramik &
+    \texttt{emax\_24\_price} \\
+\hline
+28-IVOCLAR-ZIRCAD &
+    Komplette Zirkonium-Versorgung (28 Zähne) &
+    Ivoclar Zircad &
+    \texttt{zircad\_28\_price} \\
+\hline
+\end{tabularx}
+\end{table}
