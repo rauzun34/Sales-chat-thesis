@@ -7,7 +7,6 @@ thesis/*.fls
 thesis/*.lof
 thesis/*.log
 thesis/*.lot
-thesis/*.out
 thesis/*.pdf
 thesis/*.synctex.gz
 thesis/*.synctex(busy)
@@ -21,3 +20,10 @@ chatbot/
 .venv/
 __pycache__/
 *.pyc
+*.pyd
+
+# Claude Code internal
+.claude/
+
+# VS Code
+.vscode/
