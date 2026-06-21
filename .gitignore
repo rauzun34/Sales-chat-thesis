@@ -1,0 +1,23 @@
+# LaTeX build artifacts
+thesis/*.aux
+thesis/*.bbl
+thesis/*.blg
+thesis/*.fdb_latexmk
+thesis/*.fls
+thesis/*.lof
+thesis/*.log
+thesis/*.lot
+thesis/*.out
+thesis/*.pdf
+thesis/*.synctex.gz
+thesis/*.synctex(busy)
+thesis/*.toc
+thesis/chapter/*.aux
+
+# Chatbot repo (has its own git)
+chatbot/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
