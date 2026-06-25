@@ -5,35 +5,24 @@
 \section{Einleitung}
 \label{sec:Einleitung}
 
-Die internationale Dentalbranche erlebt seit Jahren ein starkes Wachstum im Bereich
-des sogenannten Zahntourismus -- der gezielten Reise von Patienten aus dem
-deutschsprachigen Raum (Deutschland, Österreich, Schweiz) in Länder mit günstigeren
-Behandlungskosten wie der Türkei, Ungarn oder Kroatien
-\cite{Lunt2011}. Schätzungen zufolge reisen jährlich mehrere Hunderttausend Patienten
-allein aus dem DACH-Raum in die Türkei, um dort Zahnbehandlungen durchführen zu
-lassen, die im heimischen Gesundheitssystem entweder nicht verfügbar oder mit
-erheblichem Eigenanteil verbunden sind \cite{Dalstrom2012}.
+Die Digitalisierung des Gesundheitswesens schreitet rasant voran. Während große Kliniken und Krankenhäuser bereits seit Jahren auf digitale Patientenportale und automatisierte Kommunikationssysteme setzen, hinken viele kleine und mittelständische Zahnarztpraxen bei der Digitalisierung ihrer Patientenkommunikation noch deutlich hinterher.
+\citep{Schopf2023}. Gleichzeitig haben sich die Kommunikationsgewohnheiten der Patienten grundlegend verändert: Statt anzurufen oder persönlich vorbeizukommen, bevorzugen viele Patienten digitale Kanäle – insbesondere Messengerdienste wie WhatsApp –, um erste Fragen zu stellen, Kostenvoranschläge einzuholen oder Behandlungsoptionen zu vergleichen.
+\citep{Mistry2021}.
 
-Dieser Trend stellt Dentalzentren vor eine besondere kommunikative Herausforderung:
-Potenzielle Patienten nehmen Kontakt häufig zu unkonventionellen Zeiten auf,
-kommunizieren in unterschiedlichen Sprachen und bringen sehr heterogenes Vorwissen
-mit. Die initiale Beratungsphase -- von der ersten Anfrage bis zur konkreten
-Behandlungsplanung -- ist dabei besonders personalintensiv und fehleranfällig.
-Gleichzeitig haben sich Large Language Models (LLMs) wie GPT-4o in den letzten
-Jahren als leistungsfähige Grundlage für konversationelle KI-Systeme etabliert
-\cite{OpenAI2023}. In Kombination mit autonomen Agenten-Frameworks wie LangGraph
-\cite{LangGraph2024} und wissensgestütztem Informationsretrieval (Retrieval-Augmented
-Generation, RAG \cite{Lewis2020}) eröffnen sich neue Möglichkeiten für vollautomatisierte,
-spezialisierte Beratungssysteme.
+Dieser Trend stellt Zahnarztpraxen vor eine besondere Herausforderung: Einerseits steigt die Zahl der Patientenanfragen – insbesondere für spezialisierte Leistungen wie Implantate, Veneers oder Prothesen, die oft kostspielig sind und eine detailliertere Erklärung erfordern. Andererseits fehlt es häufig an Personal, um jede Anfrage zeitnah, einheitlich und qualitativ hochwertig zu beantworten. Die Behandlungspläne, die Patienten nach dem Erstgespräch erhalten, enthalten medizinische Fachbegriffe und Preisstrukturen, die ohne weitere Erläuterungen schwer verständlich sind. \citep{Klingberg2021}.
 
-Ziel dieser Bachelorarbeit ist die Entwicklung eines vollautonomen KI-Verkaufsassistenten
-namens \textit{Reyna} für die Dentalbranche, der Patienten rund um die Uhr strukturiert
-beraten, den optimalen Behandlungsplan empfehlen und Einwände verkaufspsychologisch
-fundiert behandeln kann. Folgende grundlegende Erfolgskriterien wurden für das zu
-entwickelnde System definiert: die Durchführung einer vollständigen sechsstufigen
-Patientenaufnahme, die automatische Behandlungsplanauswahl aus einem vordefinierten
-Katalog sowie die korrekte Behandlung medizinischer Kontraindikationen ohne menschliches
-Eingreifen.
+Die Entwicklung großer Sprachmodelle (LLMs)
+eröffnet neue Möglichkeiten, diese Kommunikationslücke zu schließen.
+LLM-basierte Systeme können natürlichsprachliche Anfragen verstehen, komplexe Informationen verständlich präsentieren und individuell auf Patientenanfragen eingehen.
+Dank Tools und Wissensdatenbanken können sie auf Anfragen in natürlicher Sprache reagieren. \citep{Wang2024}.
+Durch die Kombination mit \textit{Retrieval-Augmented Generation}
+(RAG) können solche Systeme zudem auf echtes,
+praxisspezifisches Gesprächswissen zurückgreifen und
+Antworten generieren, die dem Kommunikationsstil und den
+bewährten Formulierungen der Klinik entsprechen
+\citep{Lewis2020}.
+
+Ziel dieser Bachelorarbeit ist die Entwicklung eines autonomen KI-basierten Verkaufsassistenten für die Zahnklinik Reyna. Dieser soll Patienten durch die Erstberatung führen, Behandlungspläne verständlich erläutern, Preisanfragen beantworten und dabei auf aktuelle Patientengespräche der Klinik als Wissensbasis zurückgreifen. Folgende grundlegende Erfolgskriterien wurden für das zu entwickelnde System definiert: autonome Patientenberatung mithilfe des Ampelsystems, strukturierte Präsentation von Behandlungsplänen mit Bildern und Preisen sowie die Verarbeitung multimodaler Eingaben durch Bild- und Dokumenten-Uploads.
 
 \label{sec:Forschungsfragen}
 Aus diesem Ziel ergeben sich die folgenden Forschungsfragen,
@@ -41,17 +30,17 @@ die im Rahmen dieser Arbeit beantwortet werden:
 
 \begin{description}
 
-    \item[FF1:] \textit{Inwieweit ist ein LLM-basierter ReAct-Agent in der Lage,
-    autonom und korrekt einen strukturierten, mehrstufigen Dental-Verkaufsgesprächsfluss
-    durchzuführen, ohne dass ein menschlicher Berater eingreift?}
+    \item[FF1:] \textit{Inwieweit ist ein LLM-basierter ReAct-Agent
+in der Lage, Patienten in einer Zahnarztpraxis autonom und
+präzise durch die Erstberatung zu führen,
+ohne dass menschliches Eingreifen erforderlich ist?}
 
-    \item[FF2:] \textit{Welche Werkzeugarchitektur ermöglicht die effiziente
-    Kombination aus Behandlungsplanauswahl, dynamischer Preisauskunft und
-    RAG-basierter Erfahrungsnutzung in einem einzigen Agenten?}
+    \item[FF2:] \textit{Wie verbessert ein RAG-System, das auf realen WhatsApp-Konversationen mit Patienten basiert, die kontextuelle
+Qualität und Relevanz der Antworten des Assistenten im Vergleich zu einem reinen LLM-Ansatz ohne Wissensabruf?}
 
-    \item[FF3:] \textit{Wie kann verkaufspsychologisches Wissen nach Cialdini
-    systematisch in einen Systemprompt für LLMs integriert und in realen
-    Konversationsszenarien evaluiert werden?}
+    \item[FF3:] \textit{Unter welchen Bedingungen stößt das
+LLM-basierte Beratungssystem an seine Grenzen, und
+welche alternativen Strategien eignen sich, um diese Einschränkungen auszugleichen?}
 
 \end{description}
 
@@ -62,26 +51,24 @@ Kapitel~\ref{cha:Fazit} (Fazit) systematisch beantwortet.
 \section{Struktur der Bachelorarbeit}
 \label{sec:Aufbau}
 
-Bisher wurden die Motivation und das Ziel dieser Arbeit erläutert. In
-den folgenden Kapiteln wird der entwickelte autonome KI-Verkaufsassistent
-\textit{Reyna} detailliert beschrieben.
+Bisher wurden die Motivation und das Ziel dieser Arbeit
+erläutert. In den folgenden Kapiteln wird das entwickelte
+KI-Beratungssystem detailliert beschrieben.
 
-\textbf{Kapitel~2} stellt die theoretischen Grundlagen vor: Large Language
-Models, die Transformer-Architektur, das ReAct-Framework, die Frameworks
-LangChain und LangGraph, Retrieval-Augmented Generation sowie die
-verkaufspsychologischen Prinzipien, die die konzeptionelle Basis dieser
-Arbeit bilden.
-In \textbf{Kapitel~3} werden bestehende Chatbot-Lösungen im Dental- und
-Medizinbereich sowie agentenbasierte Verkaufssysteme aus der Literatur
-untersucht und der Mehrwert dieses Ansatzes hervorgehoben.
-\textbf{Kapitel~4} beschreibt die Gesamtarchitektur des Systems, den
-Datenfluss sowie das Design der REST-API-Schnittstelle.
-\textbf{Kapitel~5} erläutert die technische Implementierung: Systemprompt-Engineering,
-die sieben Agentenwerkzeuge, die RAG-Pipeline auf Basis realer WhatsApp-Gespräche,
-das Behandlungsplan-Routing und die dynamische Preisgestaltung.
-In \textbf{Kapitel~6} werden die Testergebnisse des entwickelten Systems
-anhand definierter Erfolgskriterien ausgewertet und identifizierte
-Einschränkungen kritisch diskutiert.
-Abschließend werden in \textbf{Kapitel~7} die Ergebnisse zusammengefasst,
-die Forschungsfragen beantwortet und ein Ausblick auf zukünftige
-Entwicklungen gegeben.
+\textbf{Kapitel~2} stellt die theoretischen Grundlagen vor:
+maschinelles Lernen und künstliche Intelligenz, große
+Sprachmodelle, autonome KI-Agenten, das ReAct-Framework,
+sowie die Frameworks LangChain und LangGraph. Abschließend wird das Konzept von\textit{Retrieval-Augmented Generation}
+(RAG) eingeführt, das die Grundlage des entwickelten
+Wissenssystems bildet.
+In \textbf{Kapitel~3} Bestehende KI-Chatbot-Systeme im Gesundheits- und Zahnmedizinbereich werden anhand der Fachliteratur untersucht, und die Unterschiede sowie der Mehrwert unseres eigenen Ansatzes werden hervorgehoben.
+\textbf{Kapitel~4} beschreibt die Gesamtarchitektur
+des Systems, den systemweiten Datenfluss und das
+Design der REST-API-Schnittstelle.
+\textbf{Kapitel~5} erläutert die technische
+Implementierung, einschließlich des LangGraph-Agenten,
+der sieben Tools, der RAG-Pipeline mit ChromaDB,
+sowie des Behandlungsplanmanagements und des Frontends.
+In \textbf{Kapitel~6} Die Testergebnisse werden anhand der definierten Erfolgskriterien bewertet, und die festgestellten Einschränkungen werden kritisch diskutiert.
+Abschließend werden in \textbf{Kapitel~7} die Ergebnisse
+zusammengefasst,die Forschungsfragen beantwortet und ein Ausblick auf zukünftige Entwicklungen gegeben.

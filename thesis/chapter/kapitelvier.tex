@@ -3,14 +3,13 @@
 \label{cha:Architektur}
 
 Dieses Kapitel beschreibt die Gesamtarchitektur des entwickelten
-autonomen Dental-Verkaufsassistenten \textit{Reyna}. Zunächst wird ein Überblick über
-den Systemaufbau gegeben
-(Abschnitt~\ref{sec:gesamtarchitektur}). Anschließend werden die
-einzelnen Systemschichten detailliert vorgestellt
-(Abschnitt~\ref{sec:schichten}), gefolgt von einer Beschreibung
-des systemweiten Datenflusses (Abschnitt~\ref{sec:datenfluss})
-und dem Design der REST-API-Schnittstelle
-(Abschnitt~\ref{sec:api_design}).
+KI-Verkaufsassistenten. Zunächst wird ein Überblick über den
+Systemaufbau gegeben (Abschnitt~\ref{sec:gesamtarchitektur}).
+Anschließend werden die einzelnen Systemschichten detailliert
+vorgestellt (Abschnitt~\ref{sec:schichten}), gefolgt von einer
+Beschreibung des systemweiten Datenflusses
+(Abschnitt~\ref{sec:datenfluss}) und dem Design der
+REST-API-Schnittstelle (Abschnitt~\ref{sec:api_design}).
 
 % ============================================================
 \section{Gesamtarchitektur}
@@ -19,56 +18,51 @@ und dem Design der REST-API-Schnittstelle
 
 Das entwickelte System folgt einer klassischen
 \textit{Dreischichtarchitektur}, die eine klare Trennung von
-Präsentationslogik, Geschäftslogik und Datenverarbeitung
-gewährleistet \cite{Bass2012}. Wie in
-Abbildung~\ref{fig:architektur} schematisch dargestellt,
-besteht das System aus drei entkoppelten Hauptschichten:
+Präsentationslogik, Geschäftslogik und KI-Intelligenz
+gewährleistet \cite{Bass2012}. Das System besteht aus drei
+entkoppelten Hauptschichten:
 
 \begin{enumerate}
 
     \item \textbf{Präsentationsschicht (Frontend):}
     Eine Webanwendung, die im Browser läuft und mit dem
-    Framework \textit{Next.js} (React) entwickelt wurde.
-    Sie stellt die Benutzeroberfläche bereit und
-    kommuniziert ausschließlich über HTTP-Anfragen mit
-    der darunterliegenden Schicht.
+    Framework \textit{Next.js} (React) entwickelt.
+Es bietet eine chatbasierte Benutzeroberfläche
+und verwendet ausschließlich HTTP-Anfragen zur Kommunikation mit
+der darunterliegenden Schicht.
 
     \item \textbf{Anwendungsschicht (Backend):}
     Ein REST-API-Server, implementiert mit dem
-    Python-Framework \textit{FastAPI}, der alle
-    eingehenden Anfragen empfängt, die Geschäftslogik
-    koordiniert und als Schnittstelle zwischen Frontend
-    und Agentenlogik fungiert.
+    Python-Framework \textit{FastAPI},das alle Anfragen entgegennimmt, 
+koordiniert die Geschäftslogik, 
+verarbeitet Datei-Uploads und fungiert als Schnittstelle zwischen 
+das Frontend und die Agentenlogik.
 
-    \item \textbf{Agentenlogikschicht (Agent):}
+    \item \textbf{Agentenlogikschicht (Agent + RAG):}
     Der ReAct-Agent, implementiert mit \textit{LangGraph},
-    der über die einheitliche LLM-Schnittstelle von
-    LangChain auf verschiedene Sprachmodelle zugreift.
-    Das primär verwendete Modell ist GPT-4o-mini (OpenAI),
-    ergänzt durch Gemini~2.0~Flash (Google) und
-    LLaMA~3.1-8B (Groq) als Fallback-Optionen für
-    Fehlertoleranz. Diese Schicht kapselt die gesamte
-    KI-Logik des Systems.
+    der über die einheitliche LLM-Schnittstelle von LangChain
+    auf verschiedene Sprachmodelle zugreift. Das primär
+    verwendete Modell ist GPT-4o-mini (OpenAI), ergänzt durch
+    Gemini~2.0~Flash (Google) und LLaMA~3.3-70b-versatile
+    (Groq) als Fallback-Optionen. Diese Schicht umfasst
+    außerdem die \textit{ChromaDB}-Vektordatenbank für das
+    RAG-System.
 
 \end{enumerate}
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.85\textwidth]{./images/systemarcgpt.png}
-    \caption{Drei-Schichten-Architektur: Frontend (Next.js), 
-             Backend (FastAPI), Agent (LangGraph)}
+    \caption{Drei-Schichten-Architektur: Frontend (Next.js),
+             Backend (FastAPI), Agent (LangGraph + ChromaDB)}
     \label{fig:architektur}
 \end{figure}
 
 Diese Schichttrennung bietet mehrere Vorteile \cite{Bass2012}:
-Die Komponenten können unabhängig voneinander weiterentwickelt
-werden, und jede Schicht hat klar definierte
-Verantwortlichkeiten. Insbesondere ermöglicht die Kapselung der
-Agentenlogik in einer eigenen Schicht den Austausch des
-verwendeten Sprachmodells, ohne die übrigen Schichten zu
-verändern. Die einheitliche LLM-Abstraktionsschicht von
-LangChain ermöglicht den transparenten Zugriff auf verschiedene
-LLM-Anbieter über eine gemeinsame Programmierschnittstelle.
+Die einzelnen Komponenten können separat weiterentwickelt werden,
+und jede Schicht hat klar definierte Aufgaben.
+Insbesondere ermöglicht die Auslagerung der Agentenlogik in eine
+separate Schicht den Austausch des verwendeten Sprachmodells oder der Wissensbasis, ohne die anderen Schichten zu verändern.
 
 % ============================================================
 \section{Systemschichten}
@@ -87,66 +81,38 @@ LLM-Anbieter über eine gemeinsame Programmierschnittstelle.
 \label{subsec:frontend}
 % -------------------------------------------------------
 
-Das Frontend wurde mit \textit{Next.js 15} \cite{Vercel2024} und
-\textit{TypeScript} entwickelt und bietet eine moderne,
-chatbasierte Benutzeroberfläche. Es besteht aus mehreren
-Funktionsbereichen:
+Das Frontend wurde mit \textit{Next.js 15} \cite{Vercel2024}
+und \textit{TypeScript} entwickelt und bietet eine moderne,
+chatbasierte Benutzeroberfläche. Es umfasst folgende
+Funktionsbereiche:
 
 \begin{itemize}
 
-    \item \textbf{Chat-Oberfläche:} Eine dialogbasierte
-    Oberfläche, über die der Patient in natürlicher
-    Sprache mit der KI-Beraterin \textit{Reyna}
-    interagiert. Nachrichten werden als Sprechblasen
-    dargestellt, Markdown-Formatierungen (Fettschrift,
-    Listen, Tabellen) werden gerendert. Tipp-Indikatoren
-    signalisieren, dass der Agent aktiv verarbeitet.
+    \item \textbf{Chat-Interface:} Eine dialogbasierte
+Schnittstelle, die es dem Patienten ermöglicht,
+mit dem Agenten in natürlicher Sprache zu interagieren. Der Chatverlauf wird im Browser gespeichert und kann zurückgesetzt werden.
 
-    \item \textbf{Patienten-Namenskopfzeile:} Sobald der
-    Agent den Namen des Patienten aus der Konversation
-    extrahiert hat, wird dieser am oberen Rand der
-    Oberfläche dynamisch eingeblendet. Die Namensextraktion
-    erfolgt über einen \texttt{\{"patient\_name": "..."{\}}}
-    JSON-Block, den der Agent in seine Antwort einbettet;
-    dieser Block wird anschließend aus dem sichtbaren
-    Chatverlauf herausgefiltert.
+    \item \textbf{Datei-Upload-Modul:} Unterstützt den
+    Upload von Bildern (JPG, PNG, WebP, GIF) für Fotos
+    und Röntgenaufnahmen sowie von Dokumenten (PDF, DOCX,
+    TXT) für Behandlungspläne.
 
-    \item \textbf{Behandlungsplan-Bildanzeige:} Wählt der
-    Agent einen Behandlungsplan aus (z.\,B.
-    ALL-ON-6 oder 20-VENEERS), wird das zugehörige Bild
-    automatisch in der Chat-Ansicht unterhalb der
-    Agentennachricht angezeigt. Die Bildquelle stammt aus
-    dem Verzeichnis \texttt{/public/treatment-plans/}.
+    \item \textbf{Behandlungsplan-Anzeige:} Vom Agenten werden
+Behandlungsplanbilder direkt in der
+Chat-Oberfläche als Markdown-Bilder angezeigt.
 
-    \item \textbf{Bild-Upload für Patientenfotos:} Patienten
-    können Fotos ihrer Zähne direkt über die Oberfläche
-    hochladen. Das Bild wird per Multipart-Formular an den
-    Endpunkt \texttt{/api/upload/file} gesendet; der Backend
-    leitet dem Agenten daraufhin eine Textnachricht weiter,
-    die den Fotoempfang bestätigt.
-
-    \item \textbf{Modellauswahl:} Eine Umschaltkomponente
-    ermöglicht den dynamischen Wechsel zwischen
-    GPT-4o-mini (Standard), Gemini~2.0~Flash und
-    LLaMA~3.1-8B. Die Auswahl wird mit jedem
-    \texttt{/api/chat}-Aufruf als Parameter übermittelt.
-
-    \item \textbf{Mehrsprachigkeit:} Die gesamte
-    Benutzeroberfläche ist in Deutsch und Türkisch
-    lokalisiert (\texttt{i18n}-Wörterbücher). Die
-    Sprachauswahl erfolgt beim Start und wird mit
-    allen API-Aufrufen mitgesendet.
+    \item \textbf{Modellauswahl:} Eine Umschaltkomponente,
+die es dem Klinikpersonal ermöglicht, nahtlos zwischen verschiedenen LLM-Anbietern zu wechseln.
+GPT-4o-mini
+(OpenAI), Gemini~2.0~Flash (Google) und
+LLaMA~3.3-70b-versatile (Groq) werden derzeit unterstützt.
 
 \end{itemize}
 
-Die Kommunikation mit dem Backend erfolgt ausschließlich
-über eine zentrale API-Schnittstellenschicht
-(\texttt{lib/api.ts}), die alle HTTP-Aufrufe kapselt
-und eine klare Trennung von UI-Logik und
-Netzwerkkommunikation gewährleistet. Die detaillierte
-Implementierung der Benutzeroberfläche wird in
-Abschnitt~\ref{sec:impl_frontend}
-(Kapitel~\ref{cha:Implementierung}) beschrieben.
+Die Kommunikation mit dem Backend erfolgt ausschließlich über
+eine zentrale API-Schnittstellenschicht (\texttt{lib/api.ts}),
+die alle HTTP-Aufrufe kapselt und eine klare Trennung von
+UI-Logik und Netzwerkkommunikation gewährleistet.
 
 % -------------------------------------------------------
 \subsection{Backend: FastAPI-Server}
@@ -156,45 +122,30 @@ Abschnitt~\ref{sec:impl_frontend}
 Das Backend wurde mit dem Python-Framework \textit{FastAPI}
 \cite{Ramirez2019} implementiert, das auf \textit{ASGI}
 (Asynchronous Server Gateway Interface) basiert und eine
-leistungsstarke, typsichere REST-API bietet. Der Server führt
-folgende Hauptaufgaben aus:
+leistungsstarke, typsichere REST-API bietet. Der Server
+führt folgende Hauptaufgaben aus:
 
 \begin{itemize}
 
-    \item \textbf{Zustandsverwaltung:} Da das System als
-    Einzelbenutzer-Demo konzipiert ist, wird der
-    Gesprächszustand in einem modulweiten
-    Python-Dictionary (\texttt{\_state}) im Speicher
-    gehalten. Die Struktur besteht aus vier Schlüsseln:
-    \texttt{agent} (\texttt{DentalChatAgent}-Instanz),
-    \texttt{model} (aktives LLM-Modell),
-    \texttt{patient\_name} (extrahierter Patientenname)
-    und \texttt{treatment\_plan} (zuletzt ausgewählter
-    Behandlungsplan). Beim Reset-Endpunkt wird dieser
-    Zustand vollständig auf den Ausgangswert
-    zurückgesetzt.
+    \item \textbf{Datei-Upload-Verarbeitung:} Hochgeladene Bilder
+werden gespeichert und an den Agenten übermittelt
+als URL. Dokumente (PDF, DOCX, TXT) werden
+extrahiert und in den Agenten eingebettet
+als Behandlungsplaninformationen.
 
-    \item \textbf{Agentenorchestrierung:} Der
-    Backend-Server hält eine persistente
-    \texttt{DentalChatAgent}-Instanz vor, die den
-    gesamten Gesprächsverlauf über
-    \texttt{MAX\_HISTORY\_MESSAGES = 20} Nachrichten
-    kumuliert. Jede eingehende Patientennachricht wird
-    dieser Instanz übergeben; sie gibt die
-    Agentenantwort sowie ggf. einen extrahierten
-    Patientennamen und einen Behandlungsplan zurück.
+    \item \textbf{Zustandsverwaltung:} Der aktive Agent,
+    der aktuelle Patient und der Behandlungsplan werden in
+    einem modulweiten Python-Dictionary (\texttt{\_state})
+    im Speicher abgelegt. Bei jedem Chat-Reset wird dieser
+    Zustand vollständig zurückgesetzt.
 
-    \item \textbf{Bild-Upload-Verarbeitung:} Hochgeladene
-    Patientenfotos werden serverseitig gespeichert; der
-    Backend sendet dem Agenten anschließend eine
-    automatisch generierte Textnachricht
-    (\textit{„Ich sende jetzt mein Foto..."}), sodass der
-    Agent den Empfang im Gesprächsfluss bestätigen kann.
+    \item \textbf{Agentenorchestrierung:} Der Backend-Server
+instanziiert beim Start den \texttt{DentalChatAgent} und
+leitet Chatnachrichten und Patientendaten an ihn weiter.
 
-    \item \textbf{RAG-Index-Verwaltung:} Der Endpunkt
-    \texttt{/api/index-conversations} löst die vollständige
-    Neu-Indexierung der WhatsApp-Gespräche in ChromaDB
-    aus -- ohne Server-Neustart.
+    \item \textbf{RAG-Verwaltung:} Ein spezialisierter Endpunkt
+ermöglicht die Indizierung aller WhatsApp-Kommunikationen
+in die ChromaDB-Vektordatenbank.
 
 \end{itemize}
 
@@ -204,75 +155,37 @@ folgende Hauptaufgaben aus:
 % -------------------------------------------------------
 
 Die Agentenlogikschicht bildet den Kern des Systems und
-kapselt die gesamte KI-gestützte Analyse. Sie besteht aus
-drei Komponenten:
+kapselt die gesamte KI-gestützte Beratungslogik. Sie besteht
+aus drei Komponenten:
 
 \paragraph{LangGraph ReAct-Agent.}
 Mithilfe der Funktion \texttt{create\_react\_agent} aus dem
-LangGraph-Framework \cite{LangGraph2024} wird ein
-zustandsbehafteter ReAct-Agent instanziiert, dem bei der
-Initialisierung alle verfügbaren Werkzeuge und ein
-Systemkontext übergeben werden. Der Agent führt die in
-Abschnitt~\ref{subsec:react} beschriebenen
-Denk-Aktion-Beobachtungs-Zyklen \cite{Yao2022} autonom aus,
-bis er zu einem endgültigen Ergebnis gelangt.
+LangGraph-Framework \cite{LangGraph2024} Ein zustandsbehafteter ReAct-Agent wird initialisiert, dem während des Initialisierungsprozesses alle sieben Tools und ein Systemkontext übergeben werden.
 
-\paragraph{Werkzeugregistrierung.}
-Alle sieben spezialisierten Werkzeuge sind als
-Python-Funktionen mit dem Decorator \texttt{@tool}
-implementiert und werden dem Agenten in einer Liste
-(\texttt{ALL\_TOOLS}) übergeben
-\cite{OpenAI_AgentGuide2025}. Der Agent wählt anhand
-der Werkzeugbeschreibungen autonom das passende Werkzeug
-für den nächsten Gesprächsschritt aus --
-etwa \texttt{find\_treatment\_plan} zur Bestimmung des
-Behandlungsplans, \texttt{get\_service\_prices} für eine
-Preisauskunft oder \texttt{search\_past\_conversations}
-für die RAG-Suche in historischen Patientengesprächen.
-Tabelle~\ref{tab:tools_uebersicht} in
-Kapitel~\ref{cha:Implementierung} gibt eine vollständige
-Übersicht aller sieben Werkzeuge.
-
-\paragraph{Patientenkontext-Injektion.}
-Der Systemkontext des Agenten enthält dauerhaft den
-strukturierten Gesprächsfluss (sechsstufige
-Patientenaufnahme), alle Behandlungsplan-Beschreibungen
-und die Cialdini-Prinzipien. Da Reyna als
-Einzelsitzungs-Demo konzipiert ist, ist kein
-datensatzabhängiger Kontextupdate erforderlich: Der
-Systemprompt ist statisch und wird einmalig beim Start
-der Agenteninstanz gesetzt. Die Initialisierung erfolgt
-in \texttt{app/agent/agent.py} über die Klasse
-\texttt{DentalChatAgent}. Die konkrete Implementierung
-wird in Abschnitt~\ref{sec:impl_agent} beschrieben.
+\paragraph{ChromaDB-Vektordatenbank.}
+Die Vektordatenbank speichert alle indexierten
+WhatsApp-Gesprächsabschnitte der Klinik. Das Werkzeug
+\texttt{search\_past\_conversations} fragt diese Datenbank
+bei relevanten Patientenanfragen ab und übergibt die
+gefundenen Gesprächsbeispiele als Kontext an das LLM.
 
 \paragraph{Multi-Provider-Strategie.}
 Das System nutzt die einheitliche LLM-Schnittstelle von
-LangChain, um verschiedene Provider über eine gemeinsame
-API anzusprechen (siehe
-Tabelle~\ref{tab:llm_vergleich_kapitel2} in
-Kapitel~\ref{sec:llm} für einen detaillierten Vergleich
-der Modellspezifikationen).
-GPT-4o-mini wird dabei primär über die
-\textit{OpenRouter}-API angesprochen: Das System erkennt
-einen API-Schlüssel mit dem Präfix \texttt{sk-or-} und
-setzt automatisch \texttt{base\_url = "https://openrouter.ai/api/v1"},
-wodurch OpenRouter als Gateway zu den Sprachmodellen
-agiert. Tabelle~\ref{tab:llm_priority} zeigt die
-Prioritätenliste der unterstützten Modelle:
+LangChain, um verschiedene Provider transparent anzusprechen.
+Tabelle~\ref{tab:llm_priority} zeigt die Prioritätenliste:
 
 \begin{table}[H]
 \centering
-\caption{LLM-Provider-Prioritätenliste von Reyna}
+\caption{LLM-Provider-Prioritätenliste}
 \label{tab:llm_priority}
 \small
 \begin{tabular}{clllr}
 \toprule
-\textbf{Prio.} & \textbf{Provider} & \textbf{Modell} & \textbf{Gateway} & \textbf{Kosten} \\
+\textbf{Prio.} & \textbf{Provider} & \textbf{Modell} & \textbf{TPM} & \textbf{Kosten} \\
 \midrule
-1 & OpenAI   & GPT-4o-mini      & OpenRouter  & \$0.15/1M \\
-2 & Google   & Gemini 2.0 Flash & direkt      & Free tier \\
-3 & Groq     & LLaMA 3.1-8B     & direkt      & Free      \\
+1 & OpenAI & GPT-4o-mini & 30{,}000 & \$0.15/1M \\
+2 & Google & Gemini 2.0 Flash & 1{,}000{,}000 & Free tier \\
+3 & Groq & LLaMA 3.3-70b & 6{,}000 & Free \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -284,48 +197,32 @@ Prioritätenliste der unterstützten Modelle:
 \label{sec:datenfluss}
 % ============================================================
 
-Der Datenfluss im System lässt sich in zwei
-aufeinanderfolgende Phasen unterteilen: die
-\textit{Patientenaufnahmephase} und die
-\textit{Behandlungsplanauswahlphase}.
+Der Datenfluss im System lässt sich in zwei aufeinanderfolgende
+Phasen unterteilen: die \textit{Initialisierungsphase} und die
+\textit{Beratungsphase}.
 
-\paragraph{Phase 1 -- Patientenaufnahme.}
-Der Patient öffnet die Chat-Oberfläche und schreibt eine
-erste Nachricht. Das Frontend sendet diese per
-HTTP-\texttt{POST} an den Endpunkt
-\texttt{/api/chat}. Der Backend-Server leitet die
-Nachricht an die \texttt{DentalChatAgent}-Instanz weiter.
-Der Agent beginnt mit der strukturierten
-Patientenaufnahme: Er erfragt nacheinander Vorname,
-Herkunftsland, Altersgruppe, Zahnzustand, gewünschte
-Behandlung und den bevorzugten Termin. Enthält eine
-Antwort des Agenten einen
-\texttt{\{"patient\_name": "..."{\}}}-Block, wird dieser
-vom Backend extrahiert, im \texttt{\_state}-Dictionary
-gespeichert und in der Antwort-JSON an das Frontend
-zurückgegeben, das den Namen in der Kopfzeile anzeigt.
+\paragraph{Phase 1 -- Patientenkontext setzen.}
+Optional kann das Praxispersonal über den Endpunkt
+\texttt{/api/treatment} den Patientennamen und einen
+strukturierten Behandlungsplan eingeben. Alternativ kann
+ein PDF- oder DOCX-Behandlungsplan über \texttt{/api/upload/file}
+hochgeladen werden, aus dem das Backend den Text extrahiert.
+Der Agent erhält diesen Kontext als Ergänzung zum
+Systemprompt und kann ihn dem Patienten im Gespräch erklären.
 
-\paragraph{Phase 2 -- Behandlungsplanauswahl.}
-Nach Abschluss der Aufnahme fordert der Agent ein Foto der
-Zähne an. Lädt der Patient ein Bild hoch, sendet das
-Frontend dieses per Multipart-Formular an
-\texttt{/api/upload/file}. Der Backend speichert das Bild
-und sendet eine automatisch generierte Textnachricht an
-den Agenten, der den Empfang im Gespräch bestätigt.
-Anschließend wählt der Agent mithilfe des Werkzeugs
-\texttt{find\_treatment\_plan} den geeigneten
-Behandlungsplan aus und präsentiert ihn mit Bild
-(\texttt{show\_treatment\_plan}) und Preis
-(\texttt{get\_service\_prices}). Die Behandlungsplan-ID
-wird im Backend-Zustand (\texttt{treatment\_plan})
-gespeichert, das zugehörige Bild im Frontend angezeigt.
+\paragraph{Phase 2 -- Patientengespräch.}
+Der Patient stellt eine Frage in natürlicher Sprache. Das
+Frontend sendet die Nachricht per \texttt{POST} an
+\texttt{/api/chat}. Der Backend-Server leitet die Nachricht an den LangGraph-Agenten weiter. Der Agent durchläuft den ReAct-Zyklus: Er formuliert einen Gedanken, wählt ein Werkzeug aus, ruft es auf, empfängt das Ergebnis als Observable und entscheidet, ob weitere Schritte erforderlich sind. Die Antwort wird als Markdown-Text zurückgegeben und in der Chat-Oberfläche angezeigt.
 
 Tabelle~\ref{tab:datenfluss_schritte} zeigt die einzelnen
-Schritte des vollständigen Datenflusses im Detail.
+Schritte des vollständigen Datenflusses für eine typische
+Patientenanfrage.
 
 \begin{table}[H]
 \centering
-\caption{Detaillierte Datenfluss-Schritte von Reyna}
+\caption{Detaillierte Datenfluss-Schritte für eine
+         typische Patientenanfrage}
 \label{tab:datenfluss_schritte}
 \small
 \begin{tabularx}{\textwidth}{|c|l|X|}
@@ -333,59 +230,38 @@ Schritte des vollständigen Datenflusses im Detail.
 \rowcolor{gray!20}
 \textbf{Nr.} & \textbf{Akteur} & \textbf{Aktion} \\
 \hline
-1 & Patient & Erste Nachricht in der Chat-Oberfläche eingeben \\
+1 & Patient & Frage eingeben: „Was kostet ein Implantat?" \\
 \hline
-2 & Frontend & POST /api/chat \{message, language, model\} \\
+2 & Frontend & POST /api/chat mit \{message, image\_url?\} \\
 \hline
-3 & Backend & DentalChatAgent.chat(user\_message) aufrufen \\
+3 & Backend & agent.run(message) aufrufen \\
 \hline
-4 & Agent (LangGraph) & ReAct-Zyklus starten (Thought $\rightarrow$ Action $\rightarrow$ Observation) \\
+4 & Agent (LangGraph) & ReAct-Schleife starten \\
 \hline
-5 & Agent → LLM & Systemprompt + Gesprächsverlauf senden \\
+5 & Agent → LLM & System-Prompt + User-Message via LangChain \\
 \hline
-6 & LLM → Agent & Nächste Frage oder Tool-Aufruf zurückgeben \\
+6 & LLM → Agent & Tool-Aufruf: get\_service\_prices(``implantate'') \\
 \hline
-7 & Agent → Tool & Tool ausführen (z.\,B. get\_dental\_procedure\_info) \\
+7 & Agent → Tool & Tool ausführen, JSON-Preisliste zurückgeben \\
 \hline
-8 & Tool → Agent & JSON-Ergebnis als Observation zurückgeben \\
+8 & Agent → LLM & Observation (JSON) zurück an LLM \\
 \hline
-9 & Agent → Backend & \{response, patient\_name, treatment\_plan\} \\
+9 & LLM → Agent & Tool-Aufruf: search\_past\_conversations(``Implantat Preis'') \\
 \hline
-10 & Backend → Frontend & JSON \{response, patient\_name, treatment\_plan\_id\} \\
+10 & Agent → ChromaDB & Semantische Suche in WhatsApp-Gesprächen \\
 \hline
-11 & Frontend & Antwort rendern, Patientenname in Kopfzeile setzen \\
+11 & ChromaDB → Agent & Ähnliche Gesprächsabschnitte zurückgeben \\
 \hline
-12 & Patient & Foto hochladen \\
+12 & LLM → Agent & Formuliert Markdown-Antwort mit Preisen \\
 \hline
-13 & Frontend & POST /api/upload/file (Multipart) \\
+13 & Agent → Backend & Markdown-Antwort + Suggestions \\
 \hline
-14 & Backend & Bild speichern, Agent-Textnachricht senden \\
+14 & Backend → Frontend & JSON \{reply, suggestions[]\} \\
 \hline
-15 & Agent & find\_treatment\_plan() + show\_treatment\_plan() aufrufen \\
-\hline
-16 & Backend → Frontend & JSON \{response, treatment\_plan\_id\} \\
-\hline
-17 & Frontend & Behandlungsplan-Bild unterhalb der Nachricht anzeigen \\
+15 & Frontend & Markdown rendern, Suggestion-Chips anzeigen \\
 \hline
 \end{tabularx}
 \end{table}
-
-\clearpage
-
-Abbildung~\ref{fig:datenfluss} veranschaulicht den
-vollständigen Datenfluss von Reyna -- von der
-Patientenaufnahme bis zur Behandlungsplanpräsentation
-durch den Agenten.
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.90\textwidth]{./images/datenfluss.png}
-    \caption{Datenfluss von Reyna: Patient $\rightarrow$ Next.js
-             $\rightarrow$ FastAPI $\rightarrow$ LangGraph
-             $\rightarrow$ LLM-Provider (GPT-4o-mini via OpenRouter)
-             $\rightarrow$ ChromaDB (RAG) $\rightarrow$ Behandlungsplan}
-    \label{fig:datenfluss}
-\end{figure}
 
 \clearpage
 
@@ -395,63 +271,45 @@ durch den Agenten.
 % ============================================================
 
 Die Kommunikation zwischen Frontend und Backend erfolgt
-ausschließlich über eine REST-API \cite{Fielding2000}, die nach dem
-Prinzip der klaren Ressourcentrennung strukturiert ist.
+ausschließlich über eine REST-API \cite{Fielding2000}.
 Tabelle~\ref{tab:api_endpunkte} gibt einen vollständigen
 Überblick über alle implementierten Endpunkte.
 
 \begin{table}[H]
 \centering
-\caption{REST-API-Endpunkte von Reyna}
+\caption{REST-API-Endpunkte des entwickelten Systems}
 \label{tab:api_endpunkte}
-\begin{tabularx}{\textwidth}{|l|l|X|p{3.8cm}|}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|l|l|p{5.5cm}|p{4cm}|}
 \hline
 \rowcolor{gray!20}
 \textbf{Methode} & \textbf{Endpunkt} & \textbf{Beschreibung} & \textbf{Rückgabe} \\
 \hline
-POST & \texttt{/api/chat} &
-    Patientennachricht an den Agenten senden.
-    Body: \texttt{\{message, language, model\}} &
-    \texttt{\{response, patient\_name, treatment\_plan\_id\}} \\
+POST & \texttt{/api/chat} & Nachricht an den Agenten senden & Agenten-Antwort (Markdown) \\
 \hline
-POST & \texttt{/api/chat/reset} &
-    Gesprächsverlauf und Patientenzustand zurücksetzen &
-    \texttt{\{status: "ok"\}} \\
+POST & \texttt{/api/chat/reset} & Gesprächsverlauf zurücksetzen & Statusbestätigung \\
 \hline
-POST & \texttt{/api/upload/file} &
-    Patientenfoto hochladen (Multipart). Backend benachrichtigt den Agenten per Textnachricht &
-    \texttt{\{status, filename\}} \\
+POST & \texttt{/api/upload/file} & Bild oder Dokument hochladen & URL / Behandlungsplan-Vorschau \\
 \hline
-GET  & \texttt{/api/treatment} &
-    Aktuell ausgewählten Behandlungsplan abrufen &
-    Behandlungsplan-ID und Name \\
+POST & \texttt{/api/treatment} & Patientenkontext setzen & Statusbestätigung \\
 \hline
-GET  & \texttt{/api/treatment/\{plan\_id\}} &
-    Detaildaten eines Behandlungsplans abrufen (Name, Bild-URL, Preisschlüssel) &
-    JSON-Behandlungsplanobjekt \\
+GET  & \texttt{/api/treatment} & Aktuellen Patientenkontext abrufen & Patient + Behandlungsplan \\
 \hline
-POST & \texttt{/api/model} &
-    Aktives LLM-Modell wechseln. Body: \texttt{\{model\}} &
-    \texttt{\{model: "..."\}} \\
+POST & \texttt{/api/model} & Aktives LLM-Modell wechseln & Modellbezeichnung \\
 \hline
-POST & \texttt{/api/index-conversations} &
-    WhatsApp-Gespräche neu in ChromaDB indexieren (ohne Server-Neustart) &
-    \texttt{\{status, chunks\_indexed\}} \\
+POST & \texttt{/api/index-conversations} & WhatsApp-Gespräche neu indexieren & Anzahl indexierter Chunks \\
 \hline
-GET  & \texttt{/api/health} &
-    Systemstatus prüfen (Agent geladen, ChromaDB erreichbar) &
-    \texttt{\{status: "ok"\}} \\
+GET  & \texttt{/api/health} & Systemstatus prüfen & Status + aktives Modell \\
 \hline
-\end{tabularx}
+\end{tabular}%
+}
 \end{table}
 
-Die Endpunkte sind nach dem Prinzip der klaren
-Ressourcentrennung strukturiert: Konversationsmanagement
-(\texttt{/api/chat}), Medienverwaltung
-(\texttt{/api/upload/file}), Behandlungsplaninformation
-(\texttt{/api/treatment}), Konfiguration
-(\texttt{/api/model}) und Wartung
-(\texttt{/api/index-conversations}, \texttt{/api/health}).
-Diese bewusst schlanke API mit acht Endpunkten spiegelt
-den spezialisierten Fokus des Systems wider und vermeidet
-unnötige Komplexität.
+Der Endpunkt \texttt{/api/upload/file} ist speziell dafür ausgelegt,
+zwei verschiedene Dateitypen zu verarbeiten: Bilder werden
+gespeichert und als URL zurückgegeben, die dem Agenten als
+Bildreferenz übergeben wird. Text wird aus Dokumenten extrahiert und
+als Behandlungsplankontext in den Agenten integriert. Diese
+Unterscheidung erleichtert die Verarbeitung beider Eingabetypen über einen
+einzigen Endpunkt und die klare Trennung der Verarbeitungslogik
+auf Serverseite.

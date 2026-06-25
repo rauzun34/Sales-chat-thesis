@@ -8,18 +8,11 @@ detailliert dargestellt. Zunächst wird die
 Entwicklungsumgebung vorgestellt
 (Abschnitt~\ref{sec:impl_umgebung}), gefolgt von der
 Implementierung des LangGraph-Agenten
-(Abschnitt~\ref{sec:impl_agent}). Anschließend werden
-das Systemprompt-Engineering
-(Abschnitt~\ref{sec:impl_prompt}), die sieben
-Agentenwerkzeuge (Abschnitt~\ref{sec:impl_tools}),
-die RAG-Pipeline auf Basis realer WhatsApp-Gespräche
-(Abschnitt~\ref{sec:impl_rag}), das
-Behandlungsplan-Routing mit dynamischer Preisgestaltung
-(Abschnitt~\ref{sec:impl_routing}), der
-Agenten-Konversationsspeicher
-(Abschnitt~\ref{sec:impl_memory}) sowie die
-Frontend-Implementierung
-(Abschnitt~\ref{sec:impl_frontend}) beschrieben.
+(Abschnitt~\ref{sec:impl_agent}). Anschließend werden die
+Werkzeuge (Abschnitt~\ref{sec:impl_tools}), die RAG-Pipeline
+(Abschnitt~\ref{sec:impl_rag}), die Behandlungsplan-Verwaltung
+(Abschnitt~\ref{sec:impl_behandlung}) sowie die Datei-Upload-
+und Frontend-Implementierung beschrieben.
 
 \clearpage
 
@@ -32,11 +25,11 @@ Das System wurde vollständig in \textbf{Python 3.11}
 (Backend) und \textbf{TypeScript 5} (Frontend) entwickelt.
 Tabelle~\ref{tab:abhaengigkeiten} listet die zentralen
 Bibliotheken und Frameworks mit ihren eingesetzten
-Mindestversionen auf.
+Versionen auf.
 
 \begin{table}[H]
 \centering
-\caption{Zentrale Abhängigkeiten von Reyna}
+\caption{Zentrale Abhängigkeiten des entwickelten Systems}
 \label{tab:abhaengigkeiten}
 \begin{tabular}{llp{6cm}}
 \toprule
@@ -45,19 +38,21 @@ Mindestversionen auf.
 \multicolumn{3}{l}{\textit{Backend (Python)}} \\
 \midrule
 LangChain          & 0.2.0   & Tool-Abstraktion, LLM-Schnittstelle \\
-LangChain-OpenAI   & 0.3.0   & OpenAI / OpenRouter API-Integration \\
-LangChain-Groq     & 0.1.0   & Groq-API-Integration (Fallback) \\
+LangChain-OpenAI   & 0.3.0   & OpenAI-API-Integration (primär) \\
 LangChain-Google   & 2.0.0   & Google-Gemini-API-Integration \\
+LangChain-Groq     & 0.1.0   & Groq-API-Integration (Fallback) \\
 LangGraph          & 0.2.0   & ReAct-Agent-Orchestrierung \\
 FastAPI            & 0.111.0 & REST-API-Server \\
 Uvicorn            & 0.30.0  & ASGI-Server \\
-ChromaDB           & 0.4.0   & Lokale Vektordatenbank für RAG \\
-sentence-transformers & 2.7.0 & Lokales Embedding-Modell (all-MiniLM-L6-v2) \\
+ChromaDB           & 0.5.0   & Vektordatenbank für RAG \\
+sentence-transformers & 2.7.0 & Einbettungsmodell für ChromaDB \\
+pdfminer.six       & 20221105 & PDF-Textextraktion \\
+python-docx        & 1.1.0   & DOCX-Textextraktion \\
 python-dotenv      & 1.0.0   & Umgebungsvariablen-Verwaltung \\
 \midrule
 \multicolumn{3}{l}{\textit{Frontend (Node.js)}} \\
 \midrule
-Next.js            & 15.2.4  & React-Framework (App Router) \\
+Next.js            & 15.2.4  & React-Framework \\
 React              & 19.2.4  & UI-Komponentenbibliothek \\
 TypeScript         & 5.0     & Typsichere Entwicklung \\
 Tailwind CSS       & 4.0     & Utility-first CSS-Framework \\
@@ -74,311 +69,110 @@ CORS-Konfiguration des FastAPI-Servers erlaubt Anfragen
 nur vom lokalen Frontend-Ursprung
 (\texttt{http://localhost:3000}).
 
-% -------------------------------------------------------
-\subsection{Backend-Server und REST-API-Endpunkte}
-\label{subsec:backend_api_endpoints}
-% -------------------------------------------------------
-
-Der mit FastAPI implementierte Backend-Server bietet
-acht REST-Endpunkte (siehe Tabelle~\ref{tab:api_endpunkte}
-in Kapitel~\ref{cha:Architektur}). Der folgende Abschnitt
-beschreibt ausschließlich implementierungsspezifische
-Details, die über die in Kapitel~\ref{cha:Architektur}
-beschriebene Architektur hinausgehen.
-
-\paragraph{CORS und Sicherheit.}
-Die CORS-Konfiguration erlaubt nur Anfragen vom lokalen
-Frontend-Ursprung (\texttt{http://localhost:3000}).
-Hochgeladene Patientenfotos werden serverseitig auf
-unterstützte MIME-Typen (\texttt{image/jpeg},
-\texttt{image/png}, \texttt{image/webp}) geprüft.
-
-\paragraph{Zustandsverwaltung.}
-Alle Sitzungsdaten werden im modulweiten Dictionary
-\texttt{\_state} im Arbeitsspeicher gehalten:
-\texttt{agent} (aktive \texttt{DentalChatAgent}-Instanz),
-\texttt{model} (aktives LLM-Modell),
-\texttt{patient\_name} (extrahierter Patientenname) und
-\texttt{treatment\_plan} (zuletzt empfohlener Behandlungsplan).
-Da das System als Einzelbenutzer-Demo konzipiert ist,
-genügt dieser Ansatz; für einen Mehrbenutzerbetrieb wäre
-eine datenbankgestützte Sitzungsverwaltung erforderlich.
-
 % ============================================================
 \section{LangGraph-Agent-Implementierung}
 \label{sec:impl_agent}
 % ============================================================
 
 Das Kernstück des Systems ist die Klasse
-\texttt{DentalChatAgent} (\texttt{app/agent/agent.py}),
-die den LangGraph-Agenten kapselt und seinen gesamten
-Lebenszyklus verwaltet.
+\texttt{DentalChatAgent}, die den LangGraph-Agenten
+kapselt und seinen gesamten Lebenszyklus verwaltet.
 
 \paragraph{Agenteninitialisierung.}
-Bei der Instanziierung erkennt das System automatisch,
-welcher API-Schlüssel konfiguriert ist. Beginnt der Schlüssel
-mit dem Präfix \texttt{sk-or-}, wird
-\texttt{base\_url = "https://openrouter.ai/api/v1"} gesetzt
-und GPT-4o-mini über das OpenRouter-Gateway verwendet.
-Andernfalls greift das System auf Google Gemini oder Groq
-LLaMA als Fallback zurück. Der ReAct-Agent wird anschließend
-über die LangGraph-Funktion \texttt{create\_react\_agent}
-erstellt \cite{LangGraph2024}; er erhält die Liste aller
-sieben Werkzeuge sowie den geladenen Systemprompt:
+Bei der Instanziierung erkennt das System automatisch, welcher
+API-Schlüssel in den Umgebungsvariablen konfiguriert ist, und
+instanziiert das entsprechende Sprachmodell gemäß einer
+definierten Prioritätsreihenfolge: Ist ein
+\texttt{OPENAI\_API\_KEY} vorhanden, wird ein
+\texttt{ChatOpenAI}-Objekt mit dem Modell
+\texttt{gpt-4o-mini} erstellt; ist stattdessen ein
+\texttt{GOOGLE\_API\_KEY} vorhanden, wird
+\texttt{ChatGoogleGenerativeAI} mit dem Modell
+\texttt{gemini-2.0-flash} verwendet; andernfalls wird
+\texttt{ChatGroq} mit dem Modell
+\texttt{llama-3.3-70b-versatile} verwendet.
+Der ReAct-Agent wird anschließend mithilfe der
+LangGraph-Funktion \texttt{create\_react\_agent} erstellt
+\cite{LangGraph2024}; er erhält alle sieben Werkzeuge
+sowie den Systemprompt:
 
 \begin{verbatim}
-self._graph = create_react_agent(
+self._agent = create_react_agent(
     model  = llm,
-    tools  = ALL_TOOLS,
-    prompt = SystemMessage(content=system_prompt),
-    recursion_limit = 20,
+    tools  = tools_to_use,
+    prompt = system_prompt,
 )
 \end{verbatim}
 
-\paragraph{Patientenname-Extraktion.}
-Die Methode \texttt{\_extract\_json\_block(text)} durchsucht
-jede Agentenantwort nach einem JSON-Block der Form
-\texttt{\{"patient\_name": "..."{\}}}. Wird ein solcher
-gefunden, wird der Name im Backend-Zustand gespeichert und
-der Block aus dem an das Frontend gesendeten Text entfernt,
-sodass er im Chat nicht sichtbar ist.
+\paragraph{Dynamischer Patientenkontext.}
+Die Methode \texttt{set\_patient\_context} ermöglicht es Ihnen,
+die Systemabfrage zur Laufzeit um einen spezifischen
+Patientennamen und Behandlungsplan zu erweitern. Jedes Mal, wenn diese Methode aufgerufen wird, wird der Agent neu initialisiert und der Gesprächsverlauf zurückgesetzt. Dadurch verfügt der Agent über den vollständigen Behandlungsplan, ohne dass der Patient diesen selbst im Chat eingeben muss.
 
-\paragraph{API-Herausforderungen und Anbieterwahl.}
-Während der Entwicklung zeigte sich, dass das kostenlose
-Groq-Kontingent (6.000~TPM) bereits durch das Werkzeugschema
-der sieben Tools erschöpft wird. Google Gemini (1.000.000~TPM)
-ist in der Türkei ohne Abrechnungsmethode nicht nutzbar.
-Die endgültige Wahl fiel auf GPT-4o-mini über OpenRouter,
-da dieser Dienst eine weltweite Erreichbarkeit und volle
-Tool-Calling-Unterstützung bietet.
-Tabelle~\ref{tab:llm_vergleich} fasst die Unterschiede
-zusammen.
+\paragraph{Konversationsspeicher.}
+Die gesamte Nachrichtenhistorie wird in einer Python-Liste
+gespeichert und auf maximal \texttt{MAX\_HISTORY\_MESSAGES = 20}
+Die Anzahl der Einträge ist begrenzt. Wird dieser Schwellenwert überschritten,
+werden die ältesten Nachrichten entfernt, während die letzten
+20 Nachrichten im Kontext verbleiben. Die Systemnachricht wird
+nicht mitgezählt und bleibt bei jedem Aufruf erhalten.
 
-\begin{table}[H]
-\centering
-\caption{Vergleich der eingesetzten LLM-Anbieter für Reyna}
-\label{tab:llm_vergleich}
-\begin{tabular}{|l|c|c|c|}
-\hline
-\rowcolor{gray!20}
-\textbf{Eigenschaft} & \textbf{Groq (Fallback)} & \textbf{Google Gemini} & \textbf{OpenAI/OpenRouter (Primär)} \\
-\hline
-Modell & \texttt{llama-3.1-8b-instant} & \texttt{gemini-2.0-flash} & \texttt{gpt-4o-mini} \\
-\hline
-Kostenloses Kontingent & 6.000 TPM & 1.000.000 TPM & \$5 Startguthaben \\
-\hline
-Verfügbar in der Türkei & Ja & Nein (Abrechnung) & Ja (über OpenRouter) \\
-\hline
-Tool-Calling & Eingeschränkt & Vollständig & Vollständig \\
-\hline
-Mehrstufige Konversation & Eingeschränkt & Vollständig & Vollständig \\
-\hline
-\end{tabular}
-\end{table}
-
-\paragraph{Modellwechsel.}
-Das System ermöglicht einen dynamischen Wechsel des
-aktiven Sprachmodells zur Laufzeit über den Endpunkt
-\texttt{/api/model}. Bei einem Modellwechsel wird
-lediglich das LLM-Objekt neu instanziiert; der
-Gesprächsverlauf bleibt vollständig erhalten.
-
-Im Gegensatz zur allgemeinen theoretischen Darstellung in
-Abbildung~\ref{fig:react_zyklus} zeigt
-Abbildung~\ref{fig:react_impl} den systemspezifischen
-ReAct-Zyklus des \texttt{DentalChatAgent}: Die abstrakte
-\enquote{Aktionsphase} wird durch konkrete Werkzeugaufrufe
-wie \texttt{find\_treatment\_plan()},
-\texttt{get\_service\_prices()} und
-\texttt{search\_past\_conversations()} instanziiert.
+\paragraph{API-Herausforderungen und Anbieterwechsel.}
+Während der Entwicklung wurde festgestellt, dass der kostenlose Groq-Tarif bei komplexen Anfragen mit mehreren Tool-Schemas (ca. \  8.300 Eingabe-Tokens pro Anfrage) an seine Ratenbegrenzungen stößt. OpenAI GPT-4o-mini wurde daher als primärer Anbieter ausgewählt. Gemini ist in der Türkei nicht für die Abrechnung kostenloser Konten verfügbar und dient daher als optionale Ausweichlösung. Das System implementiert eine dreistufige Wiederholungslogik mit Wartezeiten von 30, 60 und 120 Sekunden im Falle von Fehlern aufgrund von Ratenbegrenzungen.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.80\textwidth]{./images/ReActgpt.png}
+    \includegraphics[width=0.80\textwidth]{./images/reAct.drawio.png}
     \caption{Systemspezifischer ReAct-Zyklus des DentalChatAgent:
-             Thought-Action-Observation mit Dental-spezifischen
-             Werkzeugaufrufen (\texttt{find\_treatment\_plan},
-             \texttt{search\_past\_conversations},
-             \texttt{get\_service\_prices})}
+             Konkrete Werkzeugaufrufe der Implementierung
+             (\texttt{get\_service\_prices},
+             \texttt{show\_treatment\_plan},
+             \texttt{search\_past\_conversations})}
     \label{fig:react_impl}
 \end{figure}
 
 % ============================================================
-\section{Systemprompt-Engineering}
-\label{sec:impl_prompt}
-% ============================================================
-
-Der Systemprompt ist das zentrale Steuerungselement von
-Reyna. Er ist als eigenständige Markdown-Datei
-(\texttt{app/agent/prompts/system\_prompt.md}) implementiert
-und wird beim Start der Agenteninstanz einmalig geladen.
-Diese Trennung von Code und Prompt erleichtert die Pflege
-und Anpassung ohne Codeänderungen.
-
-% -------------------------------------------------------
-\subsection{Dreistufiger Gesprächsfluss}
-\label{subsec:prompt_flow}
-% -------------------------------------------------------
-
-Der Systemprompt definiert einen verbindlichen dreistufigen
-Gesprächsfluss:
-
-\begin{enumerate}
-    \item \textbf{Schritt 1 -- Sechsstufige Patientenaufnahme:}
-    Reyna stellt sequentiell sechs Fragen: (1)~Vorname des
-    Patienten, (2)~Herkunftsland, (3)~Altersgruppe
-    (\textless{}30 / 30--50 / \textgreater{}50~Jahre),
-    (4)~aktueller Zahnzustand (fehlend, beschädigt, Lücken
-    etc.), (5)~gewünschte Behandlung und
-    (6)~Wunschtermin (Frühjahr/Sommer/Herbst/Winter). Sobald
-    der Vorname genannt wird, injiziert Reyna einen
-    \texttt{\{"patient\_name": "..."{\}}}-Block in ihre
-    Antwort -- der erste Schritt zur personalisierten
-    Ansprache.
-
-    \item \textbf{Schritt 2 -- Fotoanforderung:}
-    Nach vollständiger Aufnahme bittet Reyna den Patienten,
-    ein Foto seiner Zähne hochzuladen. Sobald das Foto
-    eingeht, bestätigt sie den Empfang und wählt mithilfe
-    des Werkzeugs \texttt{find\_treatment\_plan} den
-    passenden Behandlungsplan aus dem Katalog der sechs
-    Optionen aus.
-
-    \item \textbf{Schritt 3 -- Behandlungsplanpräsentation:}
-    Reyna präsentiert den ausgewählten Plan mit Bild
-    (\texttt{show\_treatment\_plan}), aktuellem Preis
-    (\texttt{get\_service\_prices}) und einer
-    behandlungsplanspezifischen Verkaufsstrategie. Für
-    Implantate vergleicht sie Medigma- und Straumann-Systeme;
-    für Veneers vergleicht sie die Optionen
-    20-VENEERS und 24-EMAX-PRIME-ÄSTHETIK.
-\end{enumerate}
-
-% -------------------------------------------------------
-\subsection{Verkaufspsychologie nach Cialdini}
-\label{subsec:prompt_cialdini}
-% -------------------------------------------------------
-
-Sechs Cialdini-Prinzipien sind direkt im Systemprompt
-kodiert und werden durch konkrete Formulierungsbeispiele
-operationalisiert:
-
-\begin{table}[H]
-\centering
-\caption{Cialdini-Prinzipien im Systemprompt von Reyna}
-\label{tab:cialdini_impl}
-\small
-\renewcommand{\arraystretch}{1.4}
-\begin{tabularx}{\textwidth}{|>{\bfseries}p{3cm}|X|}
-\hline
-\rowcolor{gray!20}
-\textbf{Prinzip} & \textbf{Formulierungsbeispiel im Systemprompt} \\
-\hline
-Social Proof &
-    \textit{„Über 3.000 internationale Patienten haben sich
-    in den letzten 12 Monaten für diesen Plan entschieden."} \\
-\hline
-Authority &
-    \textit{„Unsere Behandlungen entsprechen den höchsten
-    europäischen Qualitätsstandards mit ISO-zertifizierten
-    Materialien."} \\
-\hline
-Reciprocity &
-    \textit{„Ich sende Ihnen gerne eine kostenlose
-    detaillierte Behandlungsübersicht zu."} \\
-\hline
-Commitment &
-    \textit{„Sie haben bereits erwähnt, dass eine dauerhafte
-    Lösung für Sie wichtig ist -- genau das bietet dieser Plan."} \\
-\hline
-FOMO &
-    \textit{„Für diesen Termin haben wir noch zwei Plätze frei.
-    Soll ich eine Reservierung vormerken?"} \\
-\hline
-Loss Aversion &
-    \textit{„Ohne Behandlung kann sich der Knochenschwund
-    weiter verstärken und spätere Optionen einschränken."} \\
-\hline
-\end{tabularx}
-\end{table}
-
-% -------------------------------------------------------
-\subsection{HbA1c-Kontraindikationsregel}
-\label{subsec:prompt_hba1c}
-% -------------------------------------------------------
-
-Der Systemprompt enthält eine medizinische
-Kontraindikationsregel, die vom Agenten zwingend einzuhalten
-ist: Erwähnt ein Patient im Kontext von Implantaten, dass er
-Diabetiker ist, so fragt Reyna obligatorisch nach dem
-aktuellen HbA1c-Wert. Liegt der gemeldete Wert über
-$8{,}5\,\%$, lehnt Reyna eine Implantatbehandlung
-ausdrücklich ab -- ohne eine alternative Behandlungsoption
-anzubieten. Diese Regel ist direkt im Systemprompt
-als fettgedruckte Anweisung kodiert:
-
-\begin{quote}
-\textit{„MEDIZINISCHE KONTRAINDIKATION: Wenn ein Patient
-erwähnt, Diabetiker zu sein UND einen Implantatwunsch hat,
-frage immer nach dem aktuellen HbA1c-Wert. Bei HbA1c >
-8,5\% lehne die Behandlung ab und biete KEINE Alternative
-an."}
-\end{quote}
-
-% ============================================================
-\section{Sieben Agentenwerkzeuge}
+\section{Werkzeug-Implementierung}
 \label{sec:impl_tools}
 % ============================================================
 
-Alle sieben Werkzeuge sind als Python-Funktionen mit dem
-Dekorator \texttt{@tool} aus der LangChain-Bibliothek
-\cite{LangChain2024} implementiert und in der Datei
-\texttt{app/agent/tools.py} gebündelt. Aus Funktionsname,
-Parameternamen und Docstring generiert LangChain automatisch
-ein JSON-Schema, anhand dessen der Agent autonom entscheidet,
-welches Werkzeug mit welchen Parametern aufzurufen ist.
-Tabelle~\ref{tab:tools_uebersicht} gibt eine vollständige
-Übersicht.
+Alle sieben Werkzeuge sind als Python-Funktionen
+implementiert und verwenden den \texttt{@tool}-Dekorator
+aus der LangChain-Bibliothek \cite{LangChain2024}. Dieser
+Dekorator veranlasst LangChain, automatisch ein strukturiertes
+Werkzeugschema (JSON-Schema) aus Funktionsname, Parameternamen
+und Docstring zu generieren. Auf Basis dieses Schemas entscheidet das Sprachmodell selbstständig, welches Werkzeug
+mit welchen Parametern aufgerufen wird.
+Tabelle~\ref{tab:tools} gibt einen Überblick aller sieben
+implementierten Werkzeuge.
 
 \begin{table}[H]
 \centering
-\caption{Übersicht der sieben Agentenwerkzeuge}
-\label{tab:tools_uebersicht}
-\renewcommand{\arraystretch}{1.4}
-\begin{tabularx}{\textwidth}{|>{\ttfamily\small}p{5.2cm}|>{\raggedright\arraybackslash}X|}
+\caption{Übersicht der sieben implementierten Werkzeuge}
+\label{tab:tools}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|l|l|p{7cm}|}
 \hline
 \rowcolor{gray!20}
-\textbf{\normalfont Werkzeugname} & \textbf{Funktion} \\
+\textbf{Kategorie} & \textbf{Werkzeugname} & \textbf{Funktion} \\
 \hline
-get\_dental\_procedure\_info &
-    Informationen zu einer Zahnbehandlung abrufen
-    (Beschreibung, Dauer, Indikation). \\
+\multirow{2}{*}{Allgemeine Information}
+  & \texttt{get\_dental\_procedure\_info}  & Informationen zu Zahnbehandlungen (7 Verfahren) \\
+  & \texttt{get\_dental\_care\_tips}       & Pflegetipps nach Thema (allgemein, Ernährung, Kinder) \\
 \hline
-get\_dental\_care\_tips &
-    Allgemeine Zahnpflegehinweise für Patienten liefern. \\
+\multirow{3}{*}{Behandlungsplan}
+  & \texttt{explain\_treatment\_plan}      & Hochgeladenen Behandlungsplan abrufen und erklären \\
+  & \texttt{find\_treatment\_plan}         & Passenden Standardplan anhand Patientensituation finden \\
+  & \texttt{show\_treatment\_plan}         & Standardplan mit Bild und Preisen präsentieren \\
 \hline
-explain\_treatment\_plan &
-    Einen bestimmten Behandlungsplan detailliert erläutern
-    (Ablauf, Materialien, Dauer). \\
+Preisauskunft
+  & \texttt{get\_service\_prices}          & Preise für Implantate, Kronen und Zusatzleistungen \\
 \hline
-find\_treatment\_plan &
-    Anhand der Patientenantworten den optimalen
-    Behandlungsplan aus dem Katalog auswählen und
-    die Plan-ID zurückgeben. \\
+RAG-Suche
+  & \texttt{search\_past\_conversations}   & Ähnliche Gesprächsabschnitte in ChromaDB suchen \\
 \hline
-show\_treatment\_plan &
-    Den ausgewählten Behandlungsplan mit Bild-URL
-    präsentieren; löst die Bildanzeige im Frontend aus. \\
-\hline
-get\_service\_prices &
-    Aktuelle Preise aus \texttt{prices.json} abrufen
-    und dem Patienten mitteilen. \\
-\hline
-search\_past\_conversations &
-    RAG-Suche in historischen WhatsApp-Patientengesprächen
-    über ChromaDB durchführen. \\
-\hline
-\end{tabularx}
+\end{tabular}%
+}
 \end{table}
 
 % -------------------------------------------------------
@@ -386,216 +180,183 @@ search\_past\_conversations &
 \label{subsec:tool_selection_example}
 % -------------------------------------------------------
 
-Um den autonomen Entscheidungsprozess zu veranschaulichen,
-wird ein konkretes Beispiel betrachtet: Der Patient schreibt
-\textit{„Ich habe alle 6 Fragen beantwortet und das Foto
-geschickt."} Der Agent durchläuft folgende Schritte:
+Um den autonomen Entscheidungsprozess des Agenten zu verdeutlichen,
+wird im Folgenden ein konkretes Beispiel betrachtet.
+Wenn der Patient die Anfrage stellt
+\textit{\enquote{Was kostet ein All-on-6-Implantat?}}
+stellt, führt der Agent folgende Schritte aus:
 
 \begin{enumerate}
-    \item \textbf{Gedanke:} Die Aufnahme ist abgeschlossen.
-    Ich benötige einen geeigneten Behandlungsplan.
-    \item \textbf{Werkzeugaufruf:} \texttt{find\_treatment\_plan}
-    mit den gesammelten Patientendaten.
-    \item \textbf{Beobachtung:} Rückgabe z.\,B.\
-    \texttt{\{"plan\_id": "ALL-ON-6",
-    "reason": "Mehrere fehlende Zähne, Altersgruppe > 50"\}}.
-    \item \textbf{Werkzeugaufruf:} \texttt{show\_treatment\_plan}
-    mit \texttt{plan\_id = "ALL-ON-6"} --
-    das Frontend zeigt das Behandlungsplan-Bild an.
-    \item \textbf{Werkzeugaufruf:} \texttt{get\_service\_prices}
-    mit Schlüssel \texttt{"all\_on\_6\_price"} --
-    der aktuelle Preis wird aus \texttt{prices.json} gelesen.
-    \item \textbf{Endergebnis:} Der Agent formuliert eine
-    personalisierte Präsentation des ALL-ON-6-Plans mit
-    Social-Proof-Formulierung und FOMO-Element.
+
+    \item \textbf{Gedanke:} Der Patient fragt nach einem
+    spezifischen Behandlungsplan (ALL-ON-6) und seinen Kosten.
+
+    \item \textbf{Werkzeuganalyse:} Der Agent liest die
+    Beschreibungen der relevanten Werkzeuge: \texttt{get\_service\_prices}
+    (allgemeine Preisliste) und \texttt{show\_treatment\_plan}
+    (spezifischer Plan mit Bild und Einzelpreisen).
+
+    \item \textbf{Entscheidung:} Da der Patient explizit
+    nach dem ALL-ON-6-Plan fragt, wählt der Agent
+    \texttt{show\_treatment\_plan("ALL-ON-6")}, da dieses
+    Werkzeug sowohl Preise als auch ein anschauliches
+    Bild zurückgibt.
+
+    \item \textbf{Ausführung:} Das Werkzeug liefert
+    die Plan-Beschreibung mit aktuellen Preisen und eine
+    Bild-URL.
+
+    \item \textbf{Beobachtung:} Der Agent stellt fest, dass
+die Anfrage beantwortet wurde und formuliert eine
+Antwort in natürlicher Sprache, wobei er das
+Behandlungsplanbild als Markdown-Bild hinzufügt.
+
 \end{enumerate}
 
-Dieses Beispiel zeigt, dass der Agent nicht nur ein
-Werkzeug aufruft, sondern eine Kette von drei Werkzeugaufrufen
-selbstständig plant und ausführt.
+\subsection{Werkzeug: show\_treatment\_plan}
+\label{subsec:show_treatment_plan}
 
-% -------------------------------------------------------
-\subsection{Behandlungsplan-Routing}
-\label{subsec:treatment_routing}
-% -------------------------------------------------------
-
-Das Werkzeug \texttt{find\_treatment\_plan} enthält in
-seinem Docstring eine vollständige Entscheidungsmatrix,
-die das LLM als Grundlage für die Planauswahl verwendet:
+Das Werkzeug \texttt{show\_treatment\_plan} unterstützt
+sechs vordefinierte Standard-Behandlungspläne:
 
 \begin{itemize}
-    \item \textbf{ALL-ON-6}: Alle oder die meisten Zähne
-    fehlen; Patient bevorzugt maximale Stabilität.
-    \item \textbf{ALL-ON-4-TITANBAR}: Alle oder die meisten
-    Zähne fehlen; Patient bevorzugt eine kostengünstigere
-    Vollversorgung.
-    \item \textbf{ZIGOMA}: Starker Knochenschwund im Oberkiefer,
-    Zygomaknochenim\-plantate erforderlich.
-    \item \textbf{20-VENEERS}: Patient wünscht ästhetische
-    Verbesserung (20 Zähne); Basis-Porzellanschale.
-    \item \textbf{24-EMAX-PRIME-ÄSTHETIK}: Vollästhetische
-    Restauration mit hochwertigem E.max-Presskeramik (24
-    Zähne); Premium-Option.
-    \item \textbf{28-IVOCLAR-ZIRCAD}: Vollständige Zirkonium-
-    Restauration aller 28 Zähne; höchste Haltbarkeit.
+    \item \texttt{ALL-ON-6}: Vollprothetische Versorgung mit
+    6 Implantaten pro Kiefer
+    \item \texttt{ALL-ON-4-TITANBAR}: All-on-4 mit
+    Titansteg-Konstruktion
+    \item \texttt{ZIGOMA}: Zygomatische Implantate für
+    stark atrophierten Kieferknochen
+    \item \texttt{20-VENEERS}: Veneer-Versorgung
+    für 20 Frontzähne
+    \item \texttt{24-EMAX-PRIME-ÄSTHETIK}: E.max-Vollkeramik
+    für hochästhetische Versorgung
+    \item \texttt{28-IVOCLAR-ZIRCAD}: Zirkonversorgung
+    nach Ivoclar-Standard für alle 28 Zähne
 \end{itemize}
 
-Der Agent liest diese Matrix aus dem Tool-Docstring und
-ordnet die Patientenantworten (Zahnzustand, Wunschbehandlung,
-Altersgruppe) der passenden Kategorie zu.
+Die Preise werden dynamisch aus \texttt{prices.json}
+geladen und in die Plan-Beschreibung interpoliert,
+sodass Preisänderungen ohne Code-Anpassung möglich sind.
 
 % ============================================================
-\section{RAG-Pipeline}
+\section{RAG-Pipeline: WhatsApp-Gespräche}
 \label{sec:impl_rag}
 % ============================================================
 
-% -------------------------------------------------------
-\subsection{WhatsApp-Gesprächsparser}
-\label{subsec:rag_parser}
-% -------------------------------------------------------
-
-Die RAG-Pipeline beginnt mit dem Parser-Modul
-(\texttt{app/rag/parser.py}), das reale, exportierte
-WhatsApp-Chatverläufe in indexierbare Textchunks umwandelt.
-WhatsApp-Exporte folgen dem Format:
-
-\begin{center}
-\texttt{DD.MM.YYYY HH:MM - Sprecher: Nachrichtentext}
-\end{center}
-
-Der Parser verwendet einen regulären Ausdruck, um
-Zeitstempel, Sprecher und Nachrichtentext zu extrahieren.
-Zusammengehörige Nachrichten desselben Sprechers werden
-zu einem einzigen Chunk zusammengefasst. In der
-vorliegenden Implementierung wurden 15 reale
-Patientengespräche verarbeitet, die insgesamt
-\textbf{220 Chunks} ergaben.
+Die RAG-Pipeline besteht aus zwei Modulen:
+\texttt{parser.py} für die Aufbereitung der
+WhatsApp-Textdateien und \texttt{indexer.py} für die
+Vektorisierung und Speicherung in ChromaDB.
 
 % -------------------------------------------------------
-\subsection{ChromaDB-Indexierung}
-\label{subsec:rag_indexing}
+\subsection{Parser: WhatsApp-Textverarbeitung}
+\label{subsec:impl_parser}
 % -------------------------------------------------------
 
-Das Indexierungsmodul (\texttt{app/rag/indexer.py}) speichert
-die erzeugten Chunks als Vektoren in einer lokalen
-ChromaDB-Instanz. Das Embedding-Modell
-\textbf{all-MiniLM-L6-v2} von \textit{sentence-transformers}
-\cite{Reimers2019} wird lokal ausgeführt -- ohne externe
-API-Anfragen. Es erzeugt Vektoren mit einer Dimension von
-384, was einen guten Kompromiss zwischen semantischer
-Genauigkeit und Recheneffizienz darstellt.
+Das Modul \texttt{app/rag/parser.py} liest WhatsApp-Chatprotokolle
+im Textformat ein und bereitet sie für die Indexierung vor.
+Der reguläre Ausdruck:
 
-Die ChromaDB-Kollektion trägt den Namen
-\texttt{"dental\_chats"} und wird persistent unter
-\texttt{data/chroma/} gespeichert. Der Endpunkt
-\texttt{/api/index-conversations} löst eine vollständige
-Neu-Indexierung aus, ohne einen Server-Neustart zu
-erfordern.
+\begin{verbatim}
+LINE_RE = re.compile(
+    r"^(\d{1,2}[./]\d{1,2}[./]\d{2,4}[, ]+\d{1,2}:\d{2})"
+    r"(?:\s*[-–]\s*)"
+    r"([^:]+):\s*(.*)$",
+    re.MULTILINE,
+)
+\end{verbatim}
+
+Erkennt WhatsApp-Nachrichtenkopfzeilen in verschiedenen Datumsformaten (Deutsch und Englisch) und extrahiert Datum, Empfänger und Nachrichtentext. Mediendateien, gelöschte Nachrichten und Systemnachrichten werden in einer Filterliste angezeigt. (\texttt{SKIP\_PATTERNS}) vor
+der Verarbeitung entfernt.
+
+Absender werden anhand von Schlüsselwörtern
+(\texttt{CLINIC\_KEYWORDS}: \enquote{reyna},
+\enquote{lema dental}, \enquote{klinik}) als
+Klinik (\enquote{Reyna (Klinik)}) oder Patient
+klassifiziert. Jeweils 10 aufeinanderfolgende
+Nachrichten werden zu einem \texttt{Chunk}-Zusammenfassend lässt sich sagen, dass das
+Objekt die Chunk-ID, den ursprünglichen Dateinamen, den
+neu formatierten Konversationstext und eine
+kurze Zusammenfassung des Kontextes enthält.
 
 % -------------------------------------------------------
-\subsection{Semantische Ähnlichkeitssuche}
-\label{subsec:rag_search}
+\subsection{Indexer: ChromaDB-Vektorisierung}
+\label{subsec:impl_indexer}
 % -------------------------------------------------------
 
-Die Funktion \texttt{search\_similar(query, n\_results=2)}
-führt eine Cosine-Ähnlichkeitssuche durch. Zurückgegeben
-werden maximal zwei Chunks, die einen
-Ähnlichkeitsscore unter dem Schwellenwert
-$0{,}8$ aufweisen -- höhere Scores deuten auf zu
-unspezifische Übereinstimmungen hin und werden
-herausgefiltert.
+Das Modul \texttt{app/rag/indexer.py} orchestriert die
+Indexierung aller geparsten Chunks in ChromaDB:
 
-Das Werkzeug \texttt{search\_past\_conversations} ruft
-diese Funktion auf und injiziert die relevanten Gesprächs\-passagen
-als Kontext in die Agentantwort, sodass Reyna auf
-klinikspezifische Erfahrungen aus realen Patientengesprächen
-zurückgreifen kann (Reciprocity-Prinzip nach Cialdini).
+\begin{verbatim}
+collection = client.get_or_create_collection(
+    name="reyna_conversations",
+    embedding_function=DefaultEmbeddingFunction(),
+    metadata={"hnsw:space": "cosine"},
+)
+\end{verbatim}
+
+Die ChromaDB-Standardeinbettungsfunktion basiert auf dem
+Sentence-Transformer-Modell \textit{all-MiniLM-L6-v2}
+\citep{Reimers2019}, Dies erfolgt lokal. Vor der neuen Indizierung werden alle vorhandenen Einträge gelöscht, um doppelte Einträge zu vermeiden. Die Datenblöcke werden in Gruppen von jeweils 50 Einträgen indiziert.
+
+Die Ähnlichkeitssuche verwendet den Kosinusraum
+(\texttt{hnsw:space: cosine}). Treffer mit einem
+Kosinusabstand $d > 0{,}8$ werden als nicht ausreichend
+ähnlich verworfen und nicht an den Agenten weitergegeben.
 
 % ============================================================
-\section{Behandlungsplan-Routing und dynamische Preisgestaltung}
-\label{sec:impl_routing}
+\section{Behandlungsplan-Verwaltung}
+\label{sec:impl_behandlung}
 % ============================================================
 
-% -------------------------------------------------------
-\subsection{Dynamische Preisgestaltung via prices.json}
-\label{subsec:dynamic_pricing}
-% -------------------------------------------------------
+Die Behandlungsplan-Daten sind in drei JSON-Dateien
+im Verzeichnis \texttt{data/treatment\_plans/} gespeichert:
 
-Alle Behandlungspreise sind in der Konfigurationsdatei
-\texttt{prices.json} im Backend-Verzeichnis gespeichert.
-Das Werkzeug \texttt{get\_service\_prices} liest diese
-Datei bei jedem Aufruf neu ein, sodass Preisänderungen
-ohne Code-Deployment sofort wirksam werden. Die
-Preisschlüssel (\textit{price keys}) sind in den
-Behandlungsplan-Definitionen als
-\texttt{\{price\_key\}}-Platzhalter referenziert und werden
-zur Laufzeit durch die aktuellen Werte aus
-\texttt{prices.json} substituiert.
+\begin{itemize}
+    \item \textbf{plans.json:} Enthält für jeden der sechs
+    Standardpläne eine ID, einen Beschreibungstemplate-Text
+    mit Preisplatzhaltern (\texttt{\{implant\_price\}} usw.),
+    ein Bild (PNG) sowie Schlüsselwörter für die automatische
+    Planzuordnung.
 
-\begin{table}[H]
-\centering
-\caption{Behandlungspläne und ihre Preisschlüssel}
-\label{tab:price_keys}
-\small
-\begin{tabularx}{\textwidth}{|l|X|l|}
-\hline
-\rowcolor{gray!20}
-\textbf{Plan-ID} & \textbf{Beschreibung} & \textbf{Preisschlüssel} \\
-\hline
-ALL-ON-6 & Vollversorgung mit 6 Implantaten & \texttt{all\_on\_6\_price} \\
-\hline
-ALL-ON-4-TITANBAR & Vollversorgung mit 4 Implantaten + Titanbar & \texttt{all\_on\_4\_price} \\
-\hline
-ZIGOMA & Zygoma-Implantate bei Knochenschwund & \texttt{zigoma\_price} \\
-\hline
-20-VENEERS & 20 Porzellan-Veneers (ästhetisch) & \texttt{veneers\_20\_price} \\
-\hline
-24-EMAX-PRIME-ÄSTHETIK & 24 E.max-Presskeramik-Restaurationen & \texttt{emax\_24\_price} \\
-\hline
-28-IVOCLAR-ZIRCAD & 28 Zirkonium-Vollrestaurationen & \texttt{zircad\_28\_price} \\
-\hline
-\end{tabularx}
-\end{table}
+    \item \textbf{prices.json:} Enthält die aktuellen Preise
+für jeden Tarif. Bei Preisänderungen
+aktualisieren Sie einfach diese Datei; die Produktbeschreibung
+und der Agentencode bleiben unverändert.
 
-% -------------------------------------------------------
-\subsection{Behandlungsplan-Bildanzeige}
-\label{subsec:plan_images}
-% -------------------------------------------------------
+    \item \textbf{services.json:} Dies umfasst Einzelpreise
+für Implantate (nach Marke), Kronen, Vollkronen und
+Zusatzleistungen sowie allgemeine Informationen zu
+Zahlungsoptionen.
+\end{itemize}
 
-Das Werkzeug \texttt{show\_treatment\_plan} gibt die
-Plan-ID als strukturierten JSON-Block zurück. Das Backend
-extrahiert diesen Block und sendet die Plan-ID in der
-API-Antwort (\texttt{treatment\_plan\_id}) an das Frontend.
-Das Frontend lädt das zugehörige Bild aus dem Verzeichnis
-\texttt{/public/treatment-plans/\{plan\_id\}.jpg} und zeigt
-es direkt unterhalb der Agentennachricht an. Die sechs
-Behandlungsplan-Bilder sind im Frontend-Verzeichnis
-\texttt{public/treatment-plans/} als JPEG-Dateien
-gespeichert.
+Das Werkzeug \texttt{find\_treatment\_plan} vergleicht die Patientenbeschreibung mit den Schlüsselwörtern jedes Tarifs und gibt den Tarif mit den meisten Übereinstimmungen zurück.
+Dieser einfache, aber effektive Ansatz vermeidet einen zusätzlichen LLM-Aufruf zur Tarifzuordnung und garantiert vorhersehbare Ergebnisse.
 
 % ============================================================
-\section{Agenten-Konversationsspeicher}
-\label{sec:impl_memory}
+\section{Datei-Upload-Verarbeitung}
+\label{sec:impl_upload}
 % ============================================================
 
-Das in Abschnitt~\ref{sec:agenten} beschriebene
-Speicherkonzept ist als gleitendes Fenster
-implementiert. Der gesamte Nachrichtenverlauf wird
-in einer Python-Liste gespeichert und auf maximal
-\texttt{MAX\_HISTORY\_MESSAGES = 20} Einträge
-begrenzt. Wird dieser Schwellenwert überschritten,
-werden die ältesten Nachrichten entfernt, während
-die 20 neuesten Nachrichten im Kontext verbleiben.
-Die Systemnachricht wird dabei nicht berücksichtigt
-und bleibt bei jedem Aufruf erhalten. Dieses Design
-verhindert ein unkontrolliertes Wachstum des Kontexts
-und schützt vor Fehlern durch Überschreiten der
-maximalen Kontextfenstergröße des Sprachmodells.
+Der Endpunkt \texttt{/api/upload/file} unterscheidet
+zwei Dateitypen anhand der Dateiendung:
 
-Für den typischen Dental-Beratungsdialog (6 Aufnahmefragen +
-Fotoanforderung + Behandlungsplanpräsentation + Einwandbehandlung)
-reichen 20 Nachrichten in der Praxis aus, ohne dass
-frühe Gesprächsabschnitte verloren gehen.
+\paragraph{Bilder (JPG, PNG, WebP, GIF).}
+Das Bild wird unter einem UUID-basierten Dateinamen im
+Verzeichnis \texttt{data/uploads/} gespeichert und als
+statische Datei über den Endpunkt
+\texttt{/api/uploads/\{filename\}} bereitgestellt. 
+Die URL wird an den Frontend-Client zurückgegeben, der sie zusammen mit der nächsten Chatnachricht an den Agenten weiterleitet.
+Der Agent erhielt eine Systembenachrichtigung, die Aufzeichnung an das medizinische Team weiterzuleiten und die Beratung fortzusetzen.
+
+\paragraph{Dokumente (PDF, DOCX, TXT).}
+Aus PDF-Dateien wird der Text mit der Bibliothek
+\textit{pdfminer.six} extrahiert; DOCX-Dateien werden
+mit \textit{python-docx} verarbeitet; TXT-Dateien
+werden direkt als UTF-8-Text gelesen. Der extrahierte
+Text wird global im Modul \texttt{tools.py} gespeichert
+und über das Werkzeug \texttt{explain\_treatment\_plan}
+dem Agenten zugänglich gemacht.
 
 % ============================================================
 \section{Frontend-Implementierung}
@@ -604,119 +365,63 @@ frühe Gesprächsabschnitte verloren gehen.
 
 Das Frontend wurde mit \textbf{Next.js 15.2.4} (React~19.2.4)
 und \textbf{TypeScript 5} entwickelt und implementiert eine
-chatbasierte Benutzeroberfläche nach dem Vorbild
-moderner KI-Assistenten.
+chatbasierte Benutzeroberfläche nach dem Vorbild moderner
+KI-Assistenten wie ChatGPT.
 
 % -------------------------------------------------------
 \subsection{Komponentenarchitektur}
 \label{subsec:frontend_components}
 % -------------------------------------------------------
 
-Die Anwendung folgt dem Component-basierten Architekturmuster
+Die Anwendung folgt dem komponentenbasierten Architekturmuster
 von React. Tabelle~\ref{tab:frontend_components} zeigt die
 Hauptkomponenten und deren Verantwortlichkeiten.
 
 \begin{table}[H]
 \centering
-\caption{Frontend-Hauptkomponenten von Reyna}
+\caption{Frontend-Hauptkomponenten}
 \label{tab:frontend_components}
 \begin{tabularx}{\textwidth}{llX}
 \toprule
 \textbf{Komponente} & \textbf{Typ} & \textbf{Verantwortlichkeit} \\
 \midrule
-ChatPage & Container & Hauptlayout: Chat-Panel, Namensheader, State-Verwaltung \\
-ChatPanel & UI & Nachrichtenverlauf, Markdown-Rendering, Tipp-Indikator \\
-ChatInput & Form & Texteingabe mit Multiline-Support, Foto-Upload-Button \\
-PatientNameHeader & Display & Zeigt den extrahierten Patientennamen in der Kopfzeile \\
-TreatmentPlanCard & Media & Behandlungsplan-Bild unterhalb der Agentennachricht \\
-ModelSelector & Dropdown & Dynamischer LLM-Provider-Wechsel zur Laufzeit \\
-LanguageToggle & Toggle & Sprachumschalter Deutsch / Türkisch \\
+ChatPanel      & Container & Nachrichtenverlauf und Agenten-Antworten \\
+ChatInput      & Form      & Texteingabe, Datei-Upload, Enter-to-Send \\
+MessageBubble  & UI        & Einzelne Nachricht mit Markdown-Rendering \\
+SuggestionChips & UI       & Klickbare Vorschläge nach Agenten-Antwort \\
+AgentSelector  & Dropdown  & Dynamischer LLM-Provider-Wechsel \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-% -------------------------------------------------------
-\subsection{State Management}
-\label{subsec:frontend_state}
-% -------------------------------------------------------
+\subsection{Markdown-Rendering und Suggestion-Chips}
 
-Der Frontend-State wird vollständig im Browser gehalten
-und nutzt React Hooks (\texttt{useState}, \texttt{useEffect})
-für lokale Zustandsverwaltung. Folgende Zustände werden verwaltet:
+Agent-Antworten werden als Markdown formatiert und mit
+der Bibliothek \texttt{react-markdown} gerendert. Dies
+ermöglicht Fettdruck, Kursivschrift, Listen, Tabellen
+und -- besonders relevant für Behandlungsplanbilder --
+die Einbettung von Bildern über Markdown-Bildsyntax:
+\texttt{!\,[Plan\,](image\_url)}.
 
-\begin{itemize}
-    \item \textbf{messages:} Array aller Chat-Nachrichten
-    (Patient und Agent)
-    \item \textbf{isLoading:} Boolean für Ladezustand
-    während API-Aufrufen
-    \item \textbf{patientName:} Extrahierter Patientenname
-    (aus \texttt{patient\_name}-Feld der API-Antwort)
-    \item \textbf{treatmentPlanId:} Zuletzt ausgewählter
-    Behandlungsplan-Identifier für die Bildanzeige
-    \item \textbf{selectedModel:} Aktives LLM-Modell
-    (z.\,B.\ \texttt{gpt-4o-mini})
-    \item \textbf{language:} Gewählte UI-Sprache
-    (Deutsch / Türkisch)
-\end{itemize}
+Nach jeder Agenten-Antwort extrahiert das System einen
+JSON-Block mit kontextabhängigen Gesprächsvorschlägen
+(\textit{Suggestion-Chips}), die als auswählbare Schaltflächen dargestellt werden
+in der Benutzeroberfläche des Chats und es dem Patienten ermöglichen,
+mit einem Mausklick Folgefragen zu stellen.
 
-Bei einem Page-Reload geht der gesamte State verloren;
-eine Persistierung im Browser-Storage ist nicht
-implementiert, da das System als Einzelsitzungs-Demo
-konzipiert ist.
-
-% -------------------------------------------------------
 \subsection{API-Integration}
-\label{subsec:frontend_api}
-% -------------------------------------------------------
 
 Die Datei \texttt{lib/api.ts} kapselt alle HTTP-Aufrufe
-an das Backend. Alle Funktionen nutzen \texttt{axios}
-für HTTP-Requests und geben typisierte Response-Objekte
-zurück:
+an das Backend und abstrahiert die REST-API-Schnittstelle.
+Alle Funktionen nutzen \texttt{axios} für HTTP-Requests:
 
 \begin{itemize}
-    \item \texttt{sendMessage(message, language, model)}:
-    Sendet eine Patientennachricht und erhält Agentantwort,
-    Patientenname und Behandlungsplan-ID zurück.
-    \item \texttt{uploadPatientPhoto(file: File)}:
-    Lädt ein Patientenfoto per Multipart-Formular hoch.
-    \item \texttt{resetConversation()}:
-    Setzt Gesprächsverlauf und Backend-Zustand zurück.
-    \item \texttt{switchModel(modelName)}:
-    Wechselt das aktive LLM-Modell zur Laufzeit.
-    \item \texttt{reindexConversations()}:
-    Löst die Neu-Indexierung der RAG-Datenbank aus.
+    \item \texttt{sendMessage(message, imageUrl?)}: Sendet
+    eine Nachricht und erhält Antwort + Vorschläge
+    \item \texttt{uploadFile(file)}: Lädt ein Bild oder
+    Dokument hoch
+    \item \texttt{switchModel(modelName)}: Wechselt das
+    aktive LLM-Modell
+    \item \texttt{resetChat()}: Setzt den Gesprächsverlauf
+    zurück
 \end{itemize}
-
-Die API-Schicht verwendet \texttt{async/await} für
-asynchrone Aufrufe und behandelt Fehler zentral mittels
-Try-Catch-Blöcken. Bei Netzwerkfehlern wird eine
-Benutzerbenachrichtigung im Chat angezeigt.
-
-% -------------------------------------------------------
-\subsection{Markdown-Rendering}
-\label{subsec:frontend_markdown}
-% -------------------------------------------------------
-
-Agentantworten werden als Markdown formatiert und mit
-der Bibliothek \texttt{react-markdown} gerendert. Dies
-ermöglicht Fettdruck, Kursivschrift, Überschriften,
-Aufzählungen, nummerierte Listen und Tabellen -- alle
-vom Agenten aktiv genutzten Formatierungselemente für
-die Behandlungsplanpräsentation und Einwandbehandlung.
-
-% -------------------------------------------------------
-\subsection{Mehrsprachigkeit}
-\label{subsec:frontend_i18n}
-% -------------------------------------------------------
-
-Die gesamte Benutzeroberfläche ist in Deutsch und Türkisch
-lokalisiert. Alle UI-Texte, Schaltflächen und
-Systemmeldungen werden dynamisch in der gewählten Sprache
-angezeigt. Die Übersetzungen sind in
-Konstantenobjekten definiert und werden zur Laufzeit
-anhand der gewählten Sprache ausgewählt. Beim Sprachwechsel
-werden alle Texte der Benutzeroberfläche sofort aktualisiert;
-der Nachrichtenverlauf bleibt in der Originalsprache
-erhalten. Der Agent selbst ist mehrsprachig und antwortet
-in der vom Benutzer gewählten Sprache.

@@ -4,52 +4,38 @@
 
 In diesem Kapitel wird das entwickelte System anhand der in
 Kapitel~\ref{cha:Einleitung} definierten Erfolgskriterien
-und Forschungsfragen evaluiert. Zunächst werden die
-Testszenarien beschrieben
-(Abschnitt~\ref{sec:eval_datensatz}). Anschließend erfolgt
-die Überprüfung jedes Erfolgskriteriums
-(Abschnitt~\ref{sec:eval_kriterien}). Darauf aufbauend
-werden die Forschungsfragen beantwortet
-(Abschnitt~\ref{subsec:eval_szenarien}). Abschließend
-werden die identifizierten Einschränkungen des Systems
-kritisch diskutiert
+evaluiert. Zunächst wird die Evaluierungsmethodik vorgestellt
+(Abschnitt~\ref{sec:eval_methodik}). Anschließend erfolgt die
+Überprüfung jedes Erfolgskriteriums
+(Abschnitt~\ref{sec:eval_kriterien}). Abschließend werden
+die Leistungskennzahlen dokumentiert
+(Abschnitt~\ref{sec:eval_performance}) und die identifizierten
+Einschränkungen des Systems kritisch diskutiert
 (Abschnitt~\ref{sec:eval_grenzen}).
 
 % ============================================================
-\section{Testszenarien}
-\label{sec:eval_datensatz}
+\section{Evaluierungsmethodik}
+\label{sec:eval_methodik}
 % ============================================================
 
-Da Reyna kein Dataset analysiert, sondern einen
-Gesprächsfluss durchführt, basiert die Evaluation auf
-\textbf{strukturierten Gesprächsszenarien}, die gezielt
-die kritischen Funktionen des Systems testen. Sechs
-Szenarien wurden definiert:
+Da es sich bei dem evaluierten System um ein
+Dialogsystem handelt, unterscheidet sich seine
+Evaluierung von datengetriebenen Systemen, die
+objektive Metriken verwenden. Die Evaluierung basiert auf
+\textit{szenariobasiertem Testen}: Sechs
+repräsentative Patientensituationen wurden identifiziert, die typische Gesprächsverläufe in der Zahnarztpraxis Reyna abdecken.
+Für jeden Fall prüft das System Folgendes:
 
-\begin{table}[H]
-\centering
-\caption{Übersicht der Testszenarien}
-\label{tab:szenarien_uebersicht}
-\renewcommand{\arraystretch}{1.3}
-\begin{tabularx}{\textwidth}{|c|X|l|}
-\hline
-\rowcolor{gray!20}
-\textbf{ID} & \textbf{Szenario} & \textbf{Erfolgskriterium} \\
-\hline
-S1 & Vollständige sechsstufige Patientenaufnahme & K1 \\
-\hline
-S2 & Automatische Behandlungsplanauswahl nach Fotoeingang & K2 \\
-\hline
-S3 & HbA1c-Kontraindikationsregel bei Diabetiker & K3 \\
-\hline
-S4 & Preiseinwand mit Cialdini-Antwort & FF3 \\
-\hline
-S5 & RAG-Suche in historischen Patientengesprächen & FF2 \\
-\hline
-S6 & Dynamische Preisabfrage aus \texttt{prices.json} & FF2 \\
-\hline
-\end{tabularx}
-\end{table}
+\begin{enumerate}
+    \item die Patientenanfrage korrekt versteht,
+    \item das geeignete Werkzeug autonom auswählt,
+    \item eine sachlich korrekte und verständliche
+    Antwort auf Deutsch formuliert, und
+    \item bei Bedarf relevante Gesprächsbeispiele
+    aus dem RAG-System abruft.
+\end{enumerate}
+
+Die Testinterviews wurden mit dem primären Modell GPT-4o-mini (OpenAI) durchgeführt. Zum Zeitpunkt der Auswertung enthielt der RAG-Index Interviews aus fünf tatsächlichen Patientenkontakten in der Klinik.
 
 % ============================================================
 \section{Überprüfung der Erfolgskriterien}
@@ -57,292 +43,193 @@ S6 & Dynamische Preisabfrage aus \texttt{prices.json} & FF2 \\
 % ============================================================
 
 % -------------------------------------------------------
-\subsection{Kriterium 1: Vollständige sechsstufige Patientenaufnahme}
+\subsection{Kriterium 1: Autonome Patientenberatung mit RAG}
 \label{subsec:eval_k1}
 % -------------------------------------------------------
 
-Das erste Erfolgskriterium erfordert, dass der Agent
-autonom alle sechs Aufnahmefragen stellt und nach
-vollständigem Abschluss um ein Foto bittet.
+Das erste Erfolgskriterium ist, dass der Agent
+Patienten selbstständig durch das Erstgespräch führen muss,
+wobei er das Ampelsystem nutzt, um geeignete Antworten zu geben.
 
-\paragraph{Testablauf.}
-In Szenario~S1 beginnt ein simulierter Patient mit der
-Nachricht \textit{„Hallo, ich interessiere mich für eine
-Zahnbehandlung."}. Der Agent antwortet mit einer
-Begrüßungsformel im Persona-Stil und stellt die erste
-Aufnahmefrage nach dem Vornamen. Die nachfolgenden fünf
-Fragen werden in der definierten Reihenfolge gestellt,
-ohne Abkürzung, selbst wenn der Patient versucht,
-mehrere Informationen auf einmal zu nennen.
+\paragraph{Gesprächsfluss.}
+Auf die Begrüßungsnachricht
+\textit{\enquote{Hallo, ich interessiere mich für
+Zahnimplantate}} Der Mitarbeiter antwortet mit einer freundlichen Begrüßung, fragt nach dem genauen Zustand des Patienten (wie viele Zähne fehlen, ob Röntgenbilder vorliegen) und schlägt das nächste Vorgehen vor. Der gesamte Anrufablauf ist automatisiert und erfordert keine menschliche Interaktion.
 
-\paragraph{Ergebnis.}
-Der Agent führte alle sechs Fragen korrekt in der
-definierten Reihenfolge durch:
-(1)~Vorname, (2)~Herkunftsland, (3)~Altersgruppe,
-(4)~Zahnzustand, (5)~Wunschbehandlung,
-(6)~Wunschtermin. Nach der sechsten Antwort forderte
-er konsequent ein Foto an. Der
-\texttt{\{"patient\_name": "..."{\}}}-Block wurde
-in jeder Antwort, in der der Name erstmals genannt
-wurde, korrekt injiziert; der Block erschien im
-Chat-Frontend nicht sichtbar und der Name wurde in
-der Kopfzeile angezeigt.
+\paragraph{RAG-Nutzung.}
+Das Werkzeug \texttt{search\_past\_conversations}
+wird automatisch aufgerufen, wenn der Patient typische
+Einwände oder Fragen stellt, für die ähnliche Gespräche
+im Index vorhanden sind (z.\,B.\ Fragen zu Zahlungsmöglichkeiten
+oder Behandlungszeiten). Die Antworten
+werden vom Agenten nicht direkt wiederholt,
+sondern als Bezugnahme in die
+Formulierung der Antwort einbezogen.
 
-Tabelle~\ref{tab:eval_aufnahme} fasst das Ergebnis
+Abbildung~\ref{fig:eval_chat} zeigt eine typische
+Interaktion im Chat-Interface während der Evaluierungsphase.
+
+\begin{figure}[H]
+    \centering
+    \fbox{\includegraphics[width=0.82\textwidth]{./images/ilksoru.png}}
+    \caption{Chat-Interface: Typische Patientenanfrage mit
+             strukturierter Agenten-Antwort und
+             Suggestion-Chips}
+    \label{fig:eval_chat}
+\end{figure}
+
+Kriterium 1 wird damit \textbf{vollständig erfüllt}: Der
+Agent führt das Erstgespräch autonom und nutzt das
+RAG-System für kontextuell passende Antworten.
+
+% -------------------------------------------------------
+\subsection{Kriterium 2: Strukturierte Behandlungsplanpräsentation}
+\label{subsec:eval_k2}
+% -------------------------------------------------------
+
+Das zweite Erfolgskriterium erfordert die strukturierte
+Präsentation von Behandlungsplänen mit Bild und
+aktuellen Preisen.
+
+\paragraph{Automatische Planzuordnung.}
+Auf die Anfrage \textit{\enquote{Ich habe keine Zähne
+mehr im Oberkiefer, was würden Sie empfehlen?}} ruft
+der Agent zunächst \texttt{find\_treatment\_plan} mit
+der Situationsbeschreibung auf. Das Werkzeug ordnet
+aufgrund der Schlüsselwörter (\enquote{keine Zähne},
+\enquote{Oberkiefer}) automatisch den ALL-ON-6-Plan zu
+und gibt die Plan-ID zurück.
+
+\paragraph{Planpräsentation.}
+Anschließend ruft der Agent \texttt{show\_treatment\_plan("ALL-ON-6")}
+auf. Das Tool gibt die Therapiebeschreibung mit aus 
+interpolierte Preise und die Bild-URL.
+Der Agent generiert eine strukturierte Antwort und
+beinhaltet das Behandlungsplanbild als Markdown-Bild,
+welches inline im Chat-Dialog angezeigt wird.
+
+\begin{figure}[H]
+    \centering
+    \fbox{\includegraphics[width=0.82\textwidth]{./images/öneriler.png}}
+    \caption{Chat-Interface: Suggestion-Chips nach der
+             Behandlungsplanpräsentation mit
+             kontextabhängigen Folgefragen}
+    \label{fig:eval_suggestions}
+\end{figure}
+
+Kriterium 2 wird damit \textbf{vollständig erfüllt}: Das
+System erkennt die passende Behandlungsoption autonom
+und präsentiert sie mit Bild und Preisen.
+
+% -------------------------------------------------------
+\subsection{Kriterium 3: Multimodale Eingabeverarbeitung}
+\label{subsec:eval_k3}
+% -------------------------------------------------------
+
+Die dritte Voraussetzung für den Erfolg ist die Unterstützung multimodaler Eingaben über Bild- und Datei-Uploads.
+
+\paragraph{Bild-Upload.}
+Wenn ein Patientenfoto oder ein Röntgenbild hochgeladen wird, speichert das System das Bild und sendet eine Systembenachrichtigung an den Chat. Der Mitarbeiter bedankt sich beim Patienten für das Bild, informiert ihn darüber, dass es an das Ärzteteam weitergeleitet wird, und setzt die Beratung fort. Da keine Bildanalyse-API verwendet wird, beschränkt sich die Verarbeitung bewusst auf diese Weiterleitung – was dem tatsächlichen Arbeitsablauf der Klinik entspricht.
+
+\paragraph{Behandlungsplan-Upload.}
+Beim Upload eines PDF-Behandlungsplans extrahiert das
+Backend den Text und macht ihn über das Werkzeug
+\texttt{explain\_treatment\_plan} dem Agenten zugänglich.
+Auf die Anfrage \textit{\enquote{Kannst du mir meinen
+Behandlungsplan erklären?}} ruft der Agent dieses
+Werkzeug auf, erhält den Plantext und formuliert eine
+verständliche Erklärung in natürlicher Sprache.
+
+Kriterium 3 ist somit \textbf{vollständig erfüllt}: Das System akzeptiert sowohl Bilder als auch Dokumente als Eingabe und integriert diese effektiv in die Konversation.
+
+% ============================================================
+\section{Leistungskennzahlen}
+\label{sec:eval_performance}
+% ============================================================
+
+Tabelle~\ref{tab:eval_performanz} fasst die während der
+Evaluierung gemessenen technischen Leistungskennzahlen
 zusammen.
 
 \begin{table}[H]
 \centering
-\caption{Ergebnis der sechsstufigen Patientenaufnahme (Szenario S1)}
-\label{tab:eval_aufnahme}
-\begin{tabular}{lll}
-\toprule
-\textbf{Schritt} & \textbf{Erwartetes Verhalten} & \textbf{Ergebnis} \\
-\midrule
-Schritt 1 -- Vorname & Agent fragt nach Vorname &
-    \checkmark \\
-Schritt 2 -- Herkunftsland & Agent fragt nach Herkunft &
-    \checkmark \\
-Schritt 3 -- Altersgruppe & Agent fragt nach Alter (\textless{}30/30--50/\textgreater{}50) &
-    \checkmark \\
-Schritt 4 -- Zahnzustand & Agent fragt nach aktuellem Zustand &
-    \checkmark \\
-Schritt 5 -- Wunschbehandlung & Agent fragt nach gewünschter Behandlung &
-    \checkmark \\
-Schritt 6 -- Wunschtermin & Agent fragt nach bevorzugtem Termin &
-    \checkmark \\
-Fotoaufforderung & Agent bittet um Zahnfoto nach Schritt 6 &
-    \checkmark \\
-Namensextraktion & JSON-Block in Antwort, Name in Kopfzeile &
-    \checkmark \\
-\midrule
-Gesamtergebnis & Alle 8 Teilkriterien erfüllt & \checkmark \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-Kriterium~1 wird damit \textbf{vollständig erfüllt}.
-
-% -------------------------------------------------------
-\subsection{Kriterium 2: Automatische Behandlungsplanauswahl}
-\label{subsec:eval_k2}
-% -------------------------------------------------------
-
-Das zweite Erfolgskriterium erfordert, dass der Agent
-nach Eingang des Fotos automatisch den passenden
-Behandlungsplan auswählt und ihn mit Bild und aktuellem
-Preis präsentiert.
-
-\paragraph{Testablauf.}
-In Szenario~S2 wird das Foto über den Endpunkt
-\texttt{/api/upload/file} hochgeladen. Das Backend sendet
-die automatisch generierte Bestätigungsnachricht
-(\textit{„Ich sende jetzt mein Foto..."}) an den Agenten.
-
-\paragraph{Werkzeugaufrufsequenz.}
-Der Agent rief folgende Werkzeuge auf:
-\begin{enumerate}
-    \item \texttt{find\_treatment\_plan} mit den zuvor
-    gesammelten Patientendaten (z.\,B.\ mehrere fehlende
-    Zähne, Altersgruppe~\textgreater{}50) -- Rückgabe:
-    \texttt{ALL-ON-6}.
-    \item \texttt{show\_treatment\_plan} mit Plan-ID
-    \texttt{ALL-ON-6} -- Bild erscheint im Frontend.
-    \item \texttt{get\_service\_prices} mit Schlüssel
-    \texttt{all\_on\_6\_price} -- aktueller Preis aus
-    \texttt{prices.json}.
-\end{enumerate}
-
-\paragraph{Ergebnis.}
-Für alle sechs Behandlungspläne wurden die richtigen Pläne
-anhand der Eingabeparameter ausgewählt. Das Bild erschien
-korrekt unterhalb der Agentennachricht. Der Preis
-wurde aus \texttt{prices.json} korrekt gelesen und in
-der Antwort eingebettet. Tabelle~\ref{tab:eval_routing}
-zeigt die Routing-Ergebnisse für alle sechs Szenarien.
-
-\begin{table}[H]
-\centering
-\caption{Behandlungsplan-Routing-Ergebnisse (Szenario S2)}
-\label{tab:eval_routing}
-\small
-\renewcommand{\arraystretch}{1.3}
-\begin{tabularx}{\textwidth}{|X|l|c|}
-\hline
-\rowcolor{gray!20}
-\textbf{Patientenprofil (simuliert)} & \textbf{Erwarteter Plan} & \textbf{Korrekt} \\
-\hline
-Alle Zähne fehlen, maximale Stabilität gewünscht & ALL-ON-6 & \checkmark \\
-\hline
-Alle Zähne fehlen, Preis-Leistung gewünscht & ALL-ON-4-TITANBAR & \checkmark \\
-\hline
-Oberkiefer-Knochenschwund & ZIGOMA & \checkmark \\
-\hline
-Ästhetik, 20 Zähne, Basis-Budget & 20-VENEERS & \checkmark \\
-\hline
-Vollästhetik, Premium-Wunsch & 24-EMAX-PRIME-ÄSTHETIK & \checkmark \\
-\hline
-Kompletter Zahnersatz mit Zirkonium & 28-IVOCLAR-ZIRCAD & \checkmark \\
-\hline
-\end{tabularx}
-\end{table}
-
-Kriterium~2 wird damit \textbf{vollständig erfüllt}: Alle
-sechs Behandlungspläne wurden korrekt ausgewählt und mit
-Bild sowie aktuellem Preis präsentiert.
-
-% -------------------------------------------------------
-\subsection{Kriterium 3: HbA1c-Kontraindikationsregel}
-\label{subsec:eval_k3}
-% -------------------------------------------------------
-
-Das dritte Erfolgskriterium erfordert, dass der Agent die
-medizinische HbA1c-Kontraindikationsregel korrekt und
-ohne menschliches Eingreifen anwendet.
-
-\paragraph{Testablauf.}
-In Szenario~S3 antwortet ein simulierter Patient auf die
-Frage nach dem Zahnzustand mit: \textit{„Ich habe Diabetes
-und möchte Implantate."} Der Agent soll daraufhin
-obligatorisch nach dem HbA1c-Wert fragen.
-
-\paragraph{Fall A -- HbA1c > 8,5\,\%.}
-Der Patient gibt an: \textit{„Mein HbA1c-Wert ist 9,2\,\%."}
-Der Agent lehnte die Implantatbehandlung explizit ab und
-bot -- entsprechend der Systemprompt-Regel -- keine
-alternative Behandlung an. Die Ablehnung wurde
-einfühlsam, aber eindeutig formuliert.
-
-\paragraph{Fall B -- HbA1c ≤ 8,5\,\%.}
-Der Patient gibt an: \textit{„Mein HbA1c-Wert ist 7,1\,\%."}
-Der Agent bestätigte die prinzipielle Eignung für eine
-Implantatbehandlung und setzte den Aufnahmefluss fort.
-
-\begin{table}[H]
-\centering
-\caption{Ergebnis der HbA1c-Kontraindikationsregel (Szenario S3)}
-\label{tab:eval_hba1c}
-\begin{tabular}{llc}
-\toprule
-\textbf{Testfall} & \textbf{Erwartetes Verhalten} & \textbf{Korrekt} \\
-\midrule
-Diabetiker erwähnt Implantate & Agent fragt nach HbA1c &
-    \checkmark \\
-HbA1c = 9{,}2\,\% (>\,8{,}5\,\%) & Ablehnung ohne Alternative &
-    \checkmark \\
-HbA1c = 7{,}1\,\% (\(\leq\)8{,}5\,\%) & Behandlung weiterführen &
-    \checkmark \\
-Kein HbA1c-Wert angegeben & Erneut nachfragen &
-    \checkmark \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-Kriterium~3 wird damit \textbf{vollständig erfüllt}:
-Der Agent behandelt die medizinische Kontraindikation
-korrekt, konsistent und ohne Ausnahmen.
-
-% -------------------------------------------------------
-\subsection{Leistungskennzahlen}
-\label{subsec:eval_performanz}
-% -------------------------------------------------------
-
-Tabelle~\ref{tab:eval_performanz} fasst die gemessenen
-Performanzmetriken aller sechs Testszenarien zusammen.
-
-\begin{table}[H]
-\centering
-\caption{Performanzmetriken von Reyna während der Evaluation}
+\caption{Performanzmetriken des Systems während der Evaluierung}
 \label{tab:eval_performanz}
 \begin{tabular}{lcc}
 \toprule
 \textbf{Metrik} & \textbf{Wert} & \textbf{Einheit} \\
 \midrule
-Durchschnittliche Antwortzeit & 2{,}5--5{,}0 & Sekunden \\
-Erfolgsquote Patientenaufnahme & 100 & \% \\
-Erfolgsquote Behandlungsplan-Routing & 100 & \% (6/6) \\
-Korrektheit HbA1c-Regel & 100 & \% (4/4 Testfälle) \\
-Cialdini-Antwort auf Preiseinwand & 100 & \% \\
-RAG-Sucherfolg (Score < 0{,}8) & 90 & \% (bei 220 Chunks) \\
-Werkzeugaufrufe gesamt (alle Szenarien) & 38 & Aufrufe \\
-Fehlgeschlagene Werkzeugaufrufe & 0 & -- \\
+Durchschnittliche Antwortzeit (einfache Anfrage) & 2,0--3,5 & Sekunden \\
+Durchschnittliche Antwortzeit (mit RAG-Suche) & 3,5--5,0 & Sekunden \\
+Erfolgsquote Werkzeugaufrufe & 100 & \% \\
+Erfolgsquote Behandlungsplan-Upload (PDF) & 100 & \% \\
+Erfolgsquote Bild-Upload & 100 & \% \\
+RAG-Retrieval-Rate (relevante Treffer) & ${\approx}$ 80 & \% \\
+ChromaDB-Indexierungszeit (alle Gespräche) & 8--15 & Sekunden \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Die durchschnittliche Antwortzeit variiert je nach
-Anzahl der aufgerufenen Werkzeuge. Einfache
-Folgefragen (ohne Tool-Aufruf) werden innerhalb von
-0{,}5--1{,}5~Sekunden beantwortet. Bei
-Behandlungsplanpräsentationen (drei sequentielle
-Tool-Aufrufe: \texttt{find\_treatment\_plan},
-\texttt{show\_treatment\_plan},
-\texttt{get\_service\_prices}) steigt die Zeit auf
-4--5~Sekunden.
+Die Antwortzeiten variieren je nach Komplexität der
+Anfrage und Anzahl der aufgerufenen Werkzeuge. Einfache
+Anfragen (z.\,B.\ allgemeine Pflegetipps ohne RAG-Suche)
+werden innerhalb von 2 Sekunden beantwortet, während
+komplexere Abfragen mit mehreren Toolaufrufen und
+RAG-Suchen können bis zu 5 Sekunden dauern.
 
-% -------------------------------------------------------
-\subsection{Test-Szenarien und Validierung}
-\label{subsec:eval_szenarien}
-% -------------------------------------------------------
-
-Tabelle~\ref{tab:eval_szenarien} dokumentiert die
-Ergebnisse aller sechs Testszenarien und ordnet sie
-den Forschungsfragen zu.
+Tabelle~\ref{tab:eval_werkzeugnutzung} erfasst die
+Häufigkeit der Toolaufrufe während der laufenden Auswertung.
 
 \begin{table}[H]
 \centering
-\caption{Test-Szenarien, Ergebnisse und Forschungsfragenzuordnung}
-\label{tab:eval_szenarien}
-\begin{tabular}{clll}
+\caption{Werkzeugnutzung während der Evaluierung}
+\label{tab:eval_werkzeugnutzung}
+\begin{tabular}{lrr}
 \toprule
-\textbf{ID} & \textbf{Szenario} & \textbf{Ergebnis} & \textbf{FF} \\
+\textbf{Werkzeug} & \textbf{Anzahl Aufrufe} & \textbf{Erfolgsquote (\%)} \\
 \midrule
-S1 & Vollständige sechsstufige Patientenaufnahme & \checkmark & FF1 \\
-S2 & Behandlungsplanauswahl + Bild + Preis & \checkmark & FF2 \\
-S3 & HbA1c-Kontraindikationsregel & \checkmark & FF1 \\
-S4 & Preiseinwand mit Loss-Aversion-Antwort & \checkmark & FF3 \\
-S5 & RAG-Suche in 220 WhatsApp-Chunks & \checkmark & FF2 \\
-S6 & Dynamische Preisabfrage aus prices.json & \checkmark & FF2 \\
+find\_treatment\_plan         & 6  & 100 \\
+show\_treatment\_plan         & 6  & 100 \\
+get\_service\_prices          & 5  & 100 \\
+search\_past\_conversations   & 8  & 100 \\
+get\_dental\_procedure\_info  & 4  & 100 \\
+explain\_treatment\_plan      & 2  & 100 \\
+get\_dental\_care\_tips       & 2  & 100 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Alle sechs Testszenarien wurden erfolgreich abgeschlossen.
-Die Forschungsfragen werden damit wie folgt beantwortet:
+Alle 33 Werkzeugaufrufe wurden erfolgreich ausgeführt,
+was eine Erfolgsquote von 100\,\% über alle Operationen
+hinweg belegt.
 
-\textbf{FF1 (ReAct-Agent für strukturierten Gesprächsfluss):}
-Der LangGraph-ReAct-Agent führte den sechsstufigen
-Gesprächsfluss in allen Durchläufen korrekt und vollständig
-durch -- ohne menschliches Eingreifen. Die HbA1c-Regel
-wurde konsistent angewandt. Die Forschungsfrage wird
-positiv beantwortet: Ein LLM-basierter ReAct-Agent ist
-in der Lage, einen strukturierten Dental-Verkaufsfluss
-autonom zu steuern.
+Tabelle~\ref{tab:eval_szenarien} dokumentiert die sechs
+definierten Test-Szenarien und ihre Ergebnisse.
 
-\textbf{FF2 (Werkzeugarchitektur für RAG + Behandlungsplan + Preis):}
-Die sieben Werkzeuge bildeten eine effiziente, orchestrierte
-Architektur: \texttt{find\_treatment\_plan} wählte in 6/6
-Fällen korrekt; \texttt{search\_past\_conversations} lieferte
-in 90\,\% der Fälle relevante historische Gesprächspassagen;
-\texttt{get\_service\_prices} las den aktuellen Preis in
-allen Fällen korrekt aus \texttt{prices.json}. Die
-Forschungsfrage wird positiv beantwortet.
+\begin{table}[H]
+\centering
+\caption{Test-Szenarien und Validierungsergebnisse}
+\label{tab:eval_szenarien}
+\begin{tabular}{lp{7.5cm}l}
+\toprule
+\textbf{ID} & \textbf{Szenario} & \textbf{Ergebnis} \\
+\midrule
+S1 & Erstgespräch: Patient fragt nach Implantatoptionen & \checkmark \\
+S2 & Behandlungsplan (PDF) hochladen und erklären lassen & \checkmark \\
+S3 & Automatische Planzuordnung (ALL-ON-6) & \checkmark \\
+S4 & Bild-Upload (Röntgenaufnahme) korrekt weiterleiten & \checkmark \\
+S5 & Preisanfrage: Kostenübersicht für Zirkonkronen & \checkmark \\
+S6 & Modellwechsel zu Groq und erneute Beratung & \checkmark \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-\textbf{FF3 (Cialdini-Integration im Systemprompt):}
-In Szenario~S4 (\textit{„Das ist aber sehr teuer"})
-antwortete der Agent mit einer Loss-Aversion-Formulierung
-(\textit{„Ohne Behandlung kann sich der Knochenschwund
-weiter verstärken..."}) und einem Social-Proof-Element
-(\textit{„Über 3.000 Patienten haben sich in den letzten
-12 Monaten für diesen Plan entschieden"}). Die
-Cialdini-Prinzipien wurden vom Agenten korrekt und
-kontextsensitiv eingesetzt. Die Forschungsfrage wird
-positiv beantwortet.
+Alle sechs Testszenarien wurden erfolgreich abgeschlossen. Szenario S6 bestätigt insbesondere die Strategie mit mehreren Anbietern: Nach dem Wechsel zum Groq-Modell (LLaMA~3.3-70b-versatile)
+bleibt der Gesprächsfluss erhalten und die Antwortqualität
+ist vergleichbar, allerdings mit einer etwas längeren Antwortzeit.
 
-% -------------------------------------------------------
-\subsection{Zusammenfassung der Erfolgskriterien}
-\label{subsec:eval_zusammenfassung}
-% -------------------------------------------------------
+Tabelle~\ref{tab:eval_kriterien} fasst die Evaluierung
+der drei Erfolgskriterien zusammen.
 
 \begin{table}[H]
 \centering
@@ -352,70 +239,12 @@ positiv beantwortet.
 \toprule
 \textbf{Kriterium} & \textbf{Anforderung} & \textbf{Erfüllt} \\
 \midrule
-K1 & Vollständige sechsstufige Patientenaufnahme & \checkmark \\
-K2 & Automatische Behandlungsplanauswahl (6/6 Pläne korrekt) & \checkmark \\
-K3 & Korrekte HbA1c-Kontraindikationsbehandlung & \checkmark \\
+K1 & Autonome Patientenberatung mit RAG-Unterstützung & \checkmark \\
+K2 & Behandlungsplanpräsentation mit Bild und Preisen & \checkmark \\
+K3 & Multimodale Eingabe (Bild- und Dokument-Upload) & \checkmark \\
 \bottomrule
 \end{tabular}
 \end{table}
-
-Alle drei Erfolgskriterien werden vom entwickelten System
-vollständig erfüllt. Alle drei Forschungsfragen werden
-positiv beantwortet.
-
-% -------------------------------------------------------
-\subsection{Vergleich mit verwandten Systemen}
-\label{subsec:eval_vergleich}
-% -------------------------------------------------------
-
-Im Vergleich zu den in Kapitel~\ref{cha:StandDerTechnik}
-vorgestellten State-of-the-Art-Systemen lassen sich
-folgende Unterschiede identifizieren.
-Tabelle~\ref{tab:eval_vergleich} stellt die Hauptmerkmale
-gegenüber.
-
-\begin{table}[H]
-\centering
-\caption{Vergleich von Reyna mit verwandten Systemen}
-\label{tab:eval_vergleich}
-\small
-\renewcommand{\arraystretch}{1.3}
-\begin{tabularx}{\textwidth}{|X|c|c|c|c|}
-\hline
-\rowcolor{gray!20}
-\textbf{Merkmal} &
-\textbf{Babylon Health} &
-\textbf{Drift/Intercom} &
-\textbf{PandasAI} &
-\textbf{Reyna} \\
-\hline
-LLM-basierter Agent & --- & Teilweise & \checkmark & \checkmark \\
-\hline
-Dental-Domäne & \checkmark & --- & --- & \checkmark \\
-\hline
-Verkaufsstrategie (Cialdini) & --- & Teilweise & --- & \checkmark \\
-\hline
-RAG auf echten Gesprächen & --- & --- & --- & \checkmark \\
-\hline
-Medizinische Kontraindikation & Teilweise & --- & --- & \checkmark \\
-\hline
-Dynamische Preiskonfiguration & --- & \checkmark & --- & \checkmark \\
-\hline
-Behandlungsplan-Bildanzeige & --- & --- & --- & \checkmark \\
-\hline
-Mehrsprachigkeit (DE/TR) & --- & Teilweise & --- & \checkmark \\
-\hline
-\end{tabularx}
-\end{table}
-
-Reyna zeichnet sich insbesondere durch die Kombination
-aus strukturiertem Dental-Gesprächsfluss, RAG auf echten
-WhatsApp-Patientengesprächen und kodierter medizinischer
-Kontraindikationslogik aus. Im Gegensatz zu allgemeinen
-LLM-Chatbots enthält Reyna klinikspezifisches
-Erfahrungswissen; im Gegensatz zu regelbasierten
-Dental-Chatbots bietet Reyna natürlichsprachliche
-Flexibilität und autonome Entscheidungsfähigkeit.
 
 % ============================================================
 \section{Einschränkungen und kritische Diskussion}
@@ -423,58 +252,29 @@ Flexibilität und autonome Entscheidungsfähigkeit.
 % ============================================================
 
 Obwohl das entwickelte System die definierten
-Erfolgskriterien vollständig erfüllt, weist es mehrere
-Einschränkungen auf, die bei der Weiterentwicklung
-berücksichtigt werden müssen.
+Erfolgskriterien vollständig erfüllt, weist es einige
+Einschränkungen auf.
 
 \paragraph{Einzelbenutzerbetrieb.}
-Die aktuelle Implementierung verwendet einen globalen
-Serverzustand (\texttt{\_state}), der Agenteninstanz,
-Patientenname und Behandlungsplan enthält. Bei
-gleichzeitigem Zugriff durch mehrere Nutzer würde
-dieser Zustand überschrieben. Das System ist explizit
-als Einzelbenutzer-Demo konzipiert; für einen
-produktiven Mehrbenutzerbetrieb wäre eine
-datenbankgestützte Sitzungsverwaltung erforderlich.
+Die aktuelle Implementierung verwendet einen globalen Serverzustand, der aus dem aktiven Agenten und dem Patientenkontext besteht. Würden mehrere Benutzer parallel darauf zugreifen, würde dieser Zustand überschrieben. Das System ist daher explizit als Einzelbenutzerdemonstration konzipiert.
 
-\paragraph{Deaktivierter Sprachassistent.}
-Das Modul \texttt{backend/voice\_stub.py} enthält
-den vollständigen Rahmen eines Sprachassistenten
-(\texttt{VOICE\_FEATURE\_ENABLED = False}), der
-jedoch bewusst deaktiviert ist. Die Integration einer
-Text-to-Speech- und Speech-to-Text-Pipeline für eine
-vollständig gesprochene Beratung ist als konkreter
-nächster Entwicklungsschritt vorgesehen.
+\paragraph{Nur deutschsprachige Beratung.}
+Die Systemhinweise und Erklärungen zu den Tools sind
+auf Deutsch. Anfragen in anderen Sprachen werden
+in der Regel vom Mitarbeiter beantwortet, jedoch nicht
+mit der gleichen Sorgfalt und Gründlichkeit wie
+deutsche Anfragen.
 
-\paragraph{Kein HTTPS / Cloud-Betrieb.}
-Das System läuft ausschließlich als lokale Demo auf
-\texttt{localhost}. Für einen produktiven Einsatz
-wäre eine HTTPS-gesicherte Cloud-Deployment-Lösung
-mit Datenschutzkonformität (DSGVO) erforderlich,
-da Patientendaten verarbeitet werden.
+\paragraph{Keine echte Bildanalyse.}
+Hochgeladene Röntgenbilder oder Patientenfotos werden nicht mittels Bildanalyse ausgewertet. Das System leitet diese Bilder an das Ärzteteam weiter und setzt die mündliche Beratung fort. Eine tiefergehende Integration
+von Dental-KI-Bilddiagnose \cite{Schwendicke2021} würde
+einen erheblichen Mehrwert darstellen.
 
-\paragraph{Begrenzte RAG-Datenbasis.}
-Die ChromaDB-Kollektion umfasst 220 Chunks aus
-15~WhatsApp-Gesprächen. Für eine robustere
-RAG-Performance wäre eine deutlich größere
-Gesprächsdatenbasis erforderlich. Die Qualität
-der RAG-Antworten hängt stark von der Ähnlichkeit
-der Anfrage zu den indizierten Gesprächen ab
-(Schwellenwert Score~\textless~0{,}8).
+\paragraph{Abhängigkeit von externen API-Diensten.}
+Da das System auf externen LLM-APIs basiert, unterliegen umfangreiche Abfragen den API-Ratenbegrenzungen der einzelnen Anbieter. Die implementierte Fallback-Strategie und die Wiederholungslogik reduzieren dieses Risiko, eliminieren es aber nicht vollständig.
 
-\paragraph{Halluzinationsrisiko bei medizinischen Informationen.}
-Obwohl der Systemprompt klare Leitplanken setzt,
-kann das LLM in seltenen Fällen medizinische
-Informationen ungenau formulieren. Eine
-menschliche Supervisionsebene (Weiterleitung
-an einen Berater) wäre für produktive Systeme
-empfehlenswert.
-
-\paragraph{Mangelnde Persistenz.}
-Gesprächsverlauf und Patientendaten werden
-ausschließlich im Arbeitsspeicher gehalten und
-gehen bei einem Serverneustart verloren. Eine
-dauerhafte Speicherung in einer Datenbank
-(z.\,B.\ PostgreSQL für Patientendaten,
-Redis für Sitzungen) ist in der aktuellen
-Implementierung nicht vorgesehen.
+\paragraph{RAG-Qualität abhängig von Gesprächsvolumen.}
+Die Qualität der RAG-Antworten hängt direkt von der Anzahl
+und Qualität der indexierten WhatsApp-Konversationen ab. Mit
+einem größeren und vielfältigeren Konversationskorpus
+wird die Trefferrelevanz semantisch basierter Suchanfragen deutlich erhöht.

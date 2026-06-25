@@ -1,9 +1,8 @@
 %!TEX root = ../main.tex
-% Auto-build test - 23:54
 \chapter{Grundlagen}
-In diesem Kapitel werden die theoretischen Grundlagen und 
-fundamentalen Konzepte eingeführt, die für das Verständnis 
-der im Rahmen dieser Arbeit angewendeten Methoden von 
+In diesem Kapitel werden die theoretischen Grundlagen und
+fundamentalen Konzepte eingeführt, die für das Verständnis
+der im Rahmen dieser Arbeit angewendeten Methoden von
 essentieller Bedeutung sind.
 
 \section{Maschinelles Lernen und Künstliche Intelligenz}
@@ -14,16 +13,9 @@ essentieller Bedeutung sind.
 \\ \hspace*{\fill}--- Marvin Minsky \citep{Minsky1968}
 \end{quote}
 
-Laut \citet{Minsky1968} ist Künstliche Intelligenz (KI) die
-Wissenschaft, Maschinen Aufgaben ausführen zu lassen, die beim
-Menschen Intelligenz erfordern würden. Seit Jahrzehnten lässt sich
-beobachten, dass KI-Technologien zunehmend in nahezu alle Bereiche
-des täglichen Lebens und der Industrie Einzug halten.
+Laut \citet{Minsky1968} Künstliche Intelligenz (KI) ist die Wissenschaft, Maschinen in die Lage zu versetzen, Aufgaben auszuführen, die menschliche Intelligenz erfordern. Seit mehreren Jahrzehnten ist bekannt, dass KI-Technologien zunehmend in nahezu alle Bereiche des täglichen Lebens und der Wirtschaft Einzug halten.
 
-Anwendungen der Künstlichen Intelligenz sind vom menschlichen
-Verhalten inspiriert und versuchen, kognitive Fähigkeiten wie
-Wahrnehmung, Schlussfolgerung und Entscheidungsfindung in Maschinen
-nachzubilden \cite{Russell2020}. Tatsächlich finden sich
+Anwendungen künstlicher Intelligenz werden vom menschlichen Verhalten beeinflusst und versuchen, kognitive Fähigkeiten wie Kognition, Schlussfolgerung und Entscheidungsfindung in Maschinen nachzubilden.\cite{Russell2020}. Tatsächlich finden sich
 KI-Anwendungen heute in zahlreichen Spezialgebieten, darunter:
 
 \begin{itemize}
@@ -31,29 +23,14 @@ KI-Anwendungen heute in zahlreichen Spezialgebieten, darunter:
     \item Gesichtserkennung und biometrische Sicherheitssysteme;
     \item Spamfilter und E-Mail-Klassifizierung;
     \item Spracherkennung und persönliche Assistenten;
-    \item Automatische Datenanalyse und Anomalieerkennung in
-    industriellen Prozessen \cite{Russell2020}.
+    \item Dialogsysteme und Chatbots für Kundenberatung und
+    Patientenkommunikation \cite{Russell2020}.
 \end{itemize}
 
 Ein zentrales Teilgebiet der KI ist das \textit{Maschinelle Lernen}
-(Machine Learning, ML). Im Gegensatz zu klassischen regelbasierten
-Systemen, bei denen das Verhalten eines Programms durch explizit
-definierte Regeln bestimmt wird, erwerben ML-Algorithmen ihre
-Fähigkeiten durch das Erkennen von Mustern in großen Datensätzen.
-Das bedeutet, dass die Systeme unabhängig aus Erfahrung lernen und
-ihre Leistung kontinuierlich verbessern, ohne für jede einzelne
-Situation explizit programmiert zu werden \cite{Géron2019}. Dadurch
-eignet sich maschinelles Lernen besonders für komplexe Aufgaben,
-für die herkömmliche Methoden keine effektive Lösung bieten, wie
-beispielsweise die automatische Analyse großer Datensätze oder das
-Verstehen natürlicher Sprache.
+(Maschinelles Lernen, ML). Im Gegensatz zu klassischen regelbasierten Systemen, bei denen das Verhalten eines Programms durch klar definierte Regeln bestimmt wird, erwerben ML-Algorithmen ihre Fähigkeiten durch das Erkennen von Mustern in großen Datensätzen.
 
-Allerdings unterliegt auch maschinelles Lernen grundlegenden
-Grenzen. Eine unzureichende Menge an Trainingsdaten oder nicht
-repräsentative Daten beeinträchtigen die Trainingsphase und können
-dazu führen, dass das Modell auf unbekannte Daten schlecht
-generalisiert -- ein Phänomen, das als \textit{Überanpassung}
-(Overfitting) bekannt ist \cite{Géron2019}.
+Das bedeutet, dass die Systeme selbstständig aus Erfahrung lernen und ihre Leistung kontinuierlich verbessern, ohne für jede einzelne Situation explizit programmiert werden zu müssen. \cite{Géron2019}.
 
 Algorithmen des maschinellen Lernens lassen sich anhand der Art der
 menschlichen Überwachung während des Trainings in vier Gruppen
@@ -61,72 +38,35 @@ einteilen \cite{Géron2019}:
 
 \begin{itemize}
     \item \textbf{Überwachtes Lernen (Supervised Learning):} Die
-    Trainingsdaten enthalten Eingaben mit entsprechenden Labels.
-    Der Algorithmus lernt, Eingaben bekannten Ausgaben zuzuordnen.
-    Typische Methoden sind lineare Regression, Entscheidungsbäume
-    und neuronale Netze;
+Trainingsdaten enthalten Eingaben mit entsprechenden Labels.
+Die Algorithmen lernen, Eingaben bekannten Ausgaben zuzuordnen.
+Typische Methoden sind lineare Regressionen, Entscheidungsbäume
+und neuronale Netze;
 
     \item \textbf{Unüberwachtes Lernen (Unsupervised Learning):} Die
-    Daten enthalten keine Labels. Die Algorithmen entdecken
-    selbstständig verborgene Strukturen, Gruppierungen und Anomalien
-    im Datensatz. Bekannte Methoden sind k-Means, Isolation Forest
-    und die Hauptkomponentenanalyse (PCA);
+Daten enthalten keine Beschriftungen. Die Algorithmen erkennen automatisch
+verborgene Muster und Gruppierungen im
+Datensatz;
 
     \item \textbf{Halbüberwachtes Lernen (Semi-Supervised Learning):}
-    Diese Methoden kombinieren überwachte und unüberwachte Techniken
-    und eignen sich sowohl für wenige gekennzeichnete als auch für
-    viele unbeschriftete Instanzen;
+    Diese Techniken kombinieren überwachte und unüberwachte Methoden
 
-    \item \textbf{Bestärkendes Lernen (Reinforcement Learning):} Ein
-    Agent beobachtet seine Umgebung, führt Aktionen aus und erhält
-    dafür Belohnungen oder Bestrafungen. Ziel ist es, eine optimale
-    Strategie zu erlernen, die den größten langfristigen Nutzen
-    bringt.
+und eignen sich sowohl für eine kleine Anzahl gelabelter Instanzen als auch
+für eine große Anzahl ungelabelter Instanzen;
 
+    \item \textbf{Bestärkendes Lernen (Reinforcement Learning):} Ein Agent beobachtet seine Umgebung, führt Aktionen aus und erhält dafür Belohnungen oder Bestrafungen. Ziel ist es, eine optimale Strategie zu erlernen, die den größten langfristigen Nutzen bringt.
 \end{itemize}
-
-Im Kontext der automatisierten Datenanalyse sind Methoden des
-unüberwachten Lernens besonders verbreitet: Ein häufig genutztes
-Verfahren ist der \textit{IsolationForest}-Algorithmus zur
-automatischen Erkennung von Ausreißern in strukturierten
-Datensätzen -- ohne dass gelabelte Trainingsdaten mit bekannten
-Anomalien erforderlich sind. Darüber hinaus bildet das Konzept
-des Reinforcement Learning eine wichtige konzeptionelle Parallele
-zum Verhalten autonomer KI-Agenten, die im ReAct-Framework
-iterativ Aktionen planen und diese anhand von Feedback optimieren.
 
 Mit der zunehmenden Verfügbarkeit großer Datensätze und der
 gestiegenen Rechenleistung moderner Grafikprozessoren (GPUs) hat
-sich \textit{Deep Learning} als besonders leistungsstarke
-Unterklasse des maschinellen Lernens etabliert. Tiefe neuronale
-Netze mit vielen Schichten ermöglichen es, hochkomplexe
-Repräsentationen direkt aus Rohdaten automatisch zu lernen, ohne
-dass eine manuelle Merkmalsextraktion erforderlich ist
-\cite{Géron2019}. Insbesondere Architekturen wie Convolutional
-Neural Networks (CNNs) für die Bildverarbeitung und
-Transformer-Modelle für die Verarbeitung natürlicher Sprache haben
-sich als bahnbrechend erwiesen: Während CNNs hierarchische Merkmale
-aus Bilddaten extrahieren, ermöglichen Transformer-Modelle durch
-ihren Selbstaufmerksamkeitsmechanismus (Self-Attention) die
-effiziente Verarbeitung langer Textsequenzen \cite{Géron2019}.
-Diese Entwicklung führte zu einem Durchbruch, insbesondere im
-Bereich der Verarbeitung natürlicher Sprache, und bildet die
-technologische Grundlage für Große Sprachmodelle (Large Language
-Models), die im folgenden Abschnitt behandelt werden.
+sich \textit{Deep Learning} hat sich als besonders leistungsstarke Unterklasse des maschinellen Lernens etabliert. Insbesondere Transformermodelle für die Verarbeitung natürlicher Sprache haben sich als bahnbrechend erwiesen und bilden die technologische Grundlage für große Sprachmodelle (LLMs), die im folgenden Abschnitt behandelt werden.
 
 \section{Große Sprachmodelle (Large Language Models)}
 \label{sec:llm}
 
-Große Sprachmodelle (Large Language Models, LLMs) stellen eine der
-bedeutendsten Entwicklungen der modernen Künstlichen Intelligenz dar.
-Es handelt sich um tiefe neuronale Netze mit einer sehr großen
-Anzahl von Parametern, die anhand umfangreicher Textmengen trainiert
-werden, um natürliche Sprache zu verstehen und zu generieren
-\citep{Brown2020}. Im Gegensatz zu früheren Sprachmodellen, die nur
-für einzelne, eng definierte Aufgaben konzipiert waren, können LLMs
-eine Vielzahl sprachlicher Aufgaben ohne aufgabenspezifisches
-Training bewältigen -- darunter Textzusammenfassung, Übersetzung,
-Beantwortung von Fragen und Generierung von Programmcode
+Große Sprachmodelle (LLMs) stellen eine der bedeutendsten Entwicklungen im Bereich moderner künstlicher Intelligenz dar.
+Es handelt sich dabei um tiefe neuronale Netzwerkmodelle mit einer sehr großen Anzahl von Parametern, die anhand großer Textmengen trainiert werden, um ihnen das Verstehen und Generieren natürlicher Sprache zu ermöglichen.
+\citep{Brown2020}. Im Gegensatz zu früheren Sprachmodellen, die nur für spezifische, eng definierte Aufgaben entwickelt wurden, können LLMs eine Vielzahl von Sprachaufgaben ohne aufgabenspezifisches Training bewältigen – darunter Textzusammenfassung, Übersetzung, Beantwortung von Fragen und Generierung von Programmcode.
 \citep{OpenAI2023}.
 
 In der Praxis werden LLMs in verschiedenen Bereichen eingesetzt:
@@ -141,10 +81,10 @@ In der Praxis werden LLMs in verschiedenen Bereichen eingesetzt:
     Programmiersprachen zu generieren und zu erklären
     \citep{Brown2020}.
 
-    \item \textbf{Datenanalyse und Berichterstellung:} Durch die
-    Kombination mit Analysetools können LLMs strukturierte Daten
-    interpretieren, Muster erkennen und automatisierte Berichte in
-    natürlicher Sprache erstellen.
+    \item \textbf{Medizinische und zahnärztliche Patientenberatung:}
+    In Kombination mit domänenspezifischen Werkzeugen und
+Wissensdatenbanken können LLMs Patienten verständliche Informationen
+über Behandlungen, Kosten und Verfahren bereitstellen.
 
     \item \textbf{Maschinelle Übersetzung:} LLMs erzielen
     hervorragende Ergebnisse bei der Übersetzung zwischen
@@ -165,25 +105,16 @@ Die technologische Grundlage moderner Sprachmodelle ist die
 sogenannte \textit{Transformer-Architektur}, die 2017 von
 Vaswani et al.\ in ihrer wegweisenden Arbeit
 \textit{„Attention Is All You Need"} vorgestellt wurde
-\citep{Vaswani2017}. Vor dieser Entwicklung basierten
-Sprachmodelle hauptsächlich auf rekurrenten neuronalen Netzen
-(RNNs), die Texte sequenziell verarbeiteten und bei langen
-Eingabesequenzen an ihre Grenzen stießen. Die RNN-Architektur
-wies insbesondere zwei Hauptprobleme auf: Erstens war eine
-effiziente Parallelisierung während des Trainings nicht möglich,
-da jedes Element der Sequenz erst nach dem vorherigen verarbeitet
-werden konnte. Zweitens verloren RNNs bei sehr langen Texten
-zunehmend den Bezug zu weiter hinten liegenden Kontextelementen
-\citep{Vaswani2017}. Der Transformer hingegen verarbeitet alle
-Eingabeelemente gleichzeitig und ermöglicht so eine deutlich
-effizientere Parallelisierung während des Trainings.
-
+\citep{Vaswani2017}. Vor diesem Fortschritt basierten Sprachmodelle hauptsächlich auf rekurrenten neuronalen Netzen (RNNs), die Texte sequenziell verarbeiteten und bei langen Eingabesequenzen an ihre Grenzen stießen. Die RNN-Architektur wies insbesondere zwei Hauptprobleme auf: Erstens war eine effiziente Parallelisierung während des Trainings nicht möglich, da jedes Element der Sequenz erst nach dem vorherigen verarbeitet werden konnte. Zweitens verloren RNNs bei sehr langen Texten nach und nach den Überblick über weiter hinten stehende Kontextelemente.
+\citep{Vaswani2017}. Die Transformer hingegen verarbeiten alle
+Eingabeelemente gleichzeitig und ermöglichen dadurch eine deutlich
+effizientere Parallelverarbeitung während des Trainings.
 Der zentrale Mechanismus der Transformer-Architektur ist die
-sogenannte \textit{Selbstaufmerksamkeit} (Self-Attention). Dieser
-Mechanismus ermöglicht es dem Modell, bei der Verarbeitung eines
-Wortes gleichzeitig alle anderen Wörter im Kontext zu
-berücksichtigen und deren Relevanz zu gewichten. Formal lässt
-sich der Selbstaufmerksamkeitsmechanismus wie folgt beschreiben
+sogenannte \textit{Selbstaufmerksamkeit} (Self-Attention). Dies
+Der Mechanismus ermöglicht es dem Modell, bei der Verarbeitung a
+Wort, um gleichzeitig alle anderen Wörter im Kontext zu berücksichtigen
+und ihre Bedeutung abzuwägen. Formal,
+Der Selbstaufmerksamkeitsmechanismus kann wie folgt erklärt werden
 \citep{Vaswani2017}:
 
 \begin{equation}
@@ -206,28 +137,6 @@ In dieser Gleichung gilt:
     Gradientenabstiegsverfahren zu vermeiden.
 \end{itemize}
 
-Auf diese Weise lassen sich selbst umfangreiche Abhängigkeiten
-zwischen Wörtern in langen Texten effektiv erfassen
-\citep{Vaswani2017}. Die Transformer-Architektur besteht aus zwei
-wesentlichen Komponenten:
-
-\begin{itemize}
-    \item \textbf{Encoder:} Der Encoder verarbeitet die
-    Eingabesequenz und generiert eine kontextbezogene Repräsentation
-    jedes Elements. Er wird insbesondere für Aufgaben wie die
-    Textklassifizierung verwendet.
-
-    \item \textbf{Decoder:} Der Decoder generiert die nächste Ausgabe
-    basierend auf der Encoder-Repräsentation und zuvor generierten
-    Ausgaben. Moderne LLMs wie GPT-4o verwenden eine reine
-    Decoder-Architektur, da sie primär für die Textgenerierung
-    entwickelt wurden \citep{Brown2020}. Eine reine
-    Decoder-Architektur eignet sich besonders gut für
-    Textgenerierungsaufgaben, da sie autoregressiv arbeitet: Jedes
-    neu generierte Token wird auf Basis aller zuvor generierten Token
-    berechnet.
-\end{itemize}
-
 \begin{table}[H]
 \centering
 \caption{Vergleich: RNN vs. Transformer-Architektur}
@@ -246,13 +155,6 @@ Hauptverwendung           & Frühe NLP-Systeme                  & Moderne LLMs (
 \end{tabular}
 \end{table}
 
-Abbildung~\ref{fig:transformer_architektur} zeigt die vollständige
-Encoder-Decoder-Architektur des originalen Transformer-Modells,
-wie sie von Vaswani et al.\ vorgestellt wurde.
-Da moderne LLMs wie LLaMA~3.3 und GPT-4o ausschließlich auf der
-Decoder-Komponente basieren, ist der Encoder-Anteil des Modells
-für die Textgenerierung nicht erforderlich.
-
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.55\textwidth]{./images/transformer.png}
@@ -266,16 +168,14 @@ für die Textgenerierung nicht erforderlich.
 \label{subsec:llm_provider}
 % -------------------------------------------------------
 
-Aufbauend auf der Transformer-Architektur wurden in den letzten
-Jahren Sprachmodelle mit einer stetig wachsenden Anzahl an
-Parametern entwickelt. Für produktive Datenanalysesysteme stehen
-heute verschiedene Optionen zur Verfügung: proprietäre Modelle
+Aufbauend auf der Transformer-Architektur wurden in den letzten Jahren Sprachmodelle mit einer stetig wachsenden Anzahl von Parametern entwickelt. Für produktive Konversationssysteme stehen nun verschiedene Optionen zur Verfügung: proprietäre Modelle.
 wie \textbf{GPT-4o-mini} von OpenAI und \textbf{Gemini 2.0 Flash}
-von Google, sowie Open-Source-Alternativen wie \textbf{LLaMA 3.1}
-von Meta, die über spezialisierte Inferenzplattformen wie
-\textbf{Groq} bereitgestellt werden. Tabelle~\ref{tab:llm_vergleich_kapitel2}
-gibt einen strukturierten Überblick über zentrale Unterschiede in
-Lizenzierung, Kosten und technischen Spezifikationen.
+von Google, sowie Open-Source-Alternativen wie
+\textbf{LLaMA~3.3-70b-versatile} von Meta, die über spezialisierte
+Inferenzplattformen wie \textbf{Groq} bereitgestellt werden.
+Tabelle~\ref{tab:llm_vergleich_kapitel2} gibt einen strukturierten
+Überblick über zentrale Unterschiede in Lizenzierung, Kosten und
+technischen Spezifikationen.
 
 \begin{table}[H]
     \centering
@@ -284,14 +184,14 @@ Lizenzierung, Kosten und technischen Spezifikationen.
     \small
     \begin{tabular}{lp{2.8cm}p{2.8cm}p{2.8cm}}
         \toprule
-        \textbf{Merkmal} & \textbf{GPT-4o-mini} & \textbf{Gemini 2.0 Flash} & \textbf{LLaMA 3.1-8B} \\
+        \textbf{Merkmal} & \textbf{GPT-4o-mini} & \textbf{Gemini 2.0 Flash} & \textbf{LLaMA 3.3-70B} \\
         \midrule
         Anbieter         & OpenAI              & Google AI                  & Meta/Groq \\
         Lizenz           & Proprietär          & Proprietär                 & Open-Source \\
         Kosten           & \$0.15/1M Tokens    & Kostenlos                  & Kostenlos \\
         Context Size     & 128K Tokens         & 1M Tokens                  & 128K Tokens \\
         Rate-Limit       & 30K TPM             & 1M TPM                     & 6K TPM \\
-        Parameterzahl    & Nicht bekannt       & Nicht bekannt              & 8 Mrd. \\
+        Parameterzahl    & Nicht bekannt       & Nicht bekannt              & 70 Mrd. \\
         Inferenz         & Cloud (REST-API)    & Cloud (REST-API)           & Cloud (LPU) \\
         \bottomrule
     \end{tabular}
@@ -301,37 +201,22 @@ Lizenzierung, Kosten und technischen Spezifikationen.
 kommerziellen Sprachmodellen für agentenbasierte Systeme und zeichnet
 sich durch besonders hohe Qualität beim Aufruf strukturierter Tools
 und beim mehrstufigen Schließen aus \cite{OpenAI2023}. Das Modell
-verfügt über ein Kontextfenster von 128.000~Tokens und wird über
-eine REST-API bereitgestellt. Die Kosten belaufen sich auf ca.
-\$0.15 pro 1~Million Eingabe-Token und \$0.60 pro 1~Million
-Ausgabe-Token. Die hohe Zuverlässigkeit beim Parsen strukturierter
-Ausgaben (JSON-Modus) und die präzise Einhaltung von Tool-Schemas
-machen GPT-4o-mini zur bevorzugten Wahl für Produktionsanalysesysteme,
-die konsistente Qualität zu moderaten Kosten erfordern.
+verfügt über ein Kontextfenster von ca. 128.000 Token. Seine Zuverlässigkeit
+beim Parsen strukturierter Ausgaben (JSON-Modus) und seine präzise
+Einhaltung von Tool-Schemas machen GPT-4o-mini zur bevorzugten
+Wahl für Konversations-Engines, die hohe Konsistenz
+zu angemessenen Kosten erfordern.
 
 \textbf{Google Gemini 2.0 Flash} ist ein Hochleistungsmodell
 mit einem außergewöhnlich großen Kontextfenster von bis zu 1~Million
-Tokens \cite{GoogleAI2024}. Diese Eigenschaft ermöglicht die
-Verarbeitung sehr großer strukturierter Datensätze in einem einzigen
-API-Aufruf, ohne dass eine komplexe Chunking-Strategie erforderlich
-ist. Das Modell wird kostenlos mit einer Ratenbegrenzung von
-1~Million Tokens pro Minute angeboten und ist daher besonders
-attraktiv für Prototyping-Phasen und Szenarien mit hoher Last. In
-Architekturen mit mehreren Anbietern kann Gemini als Fallback-Option
-dienen, falls das primäre Modell an seine Ratenbegrenzungen stößt.
+Tokens \cite{GoogleAI2024}. Das Modell wird kostenlos mit einem zur Verfügung gestellt
+Ratenbegrenzung von 1 bis 1 Million Symbolen pro Minute und Aufschlägen
+als Fallback-Option im entworfenen System.
 
-\textbf{LLaMA 3.1-8B} ist ein Open-Source-Modell von Meta mit
-8~Milliarden Parametern \cite{Touvron2023}. Trotz seiner
-vergleichsweise geringen Größe erzielt es bemerkenswerte
-Ausführungsgeschwindigkeiten durch spezialisierte
-Inferenzplattformen wie \textbf{Groq}. Groq verwendet speziell
-entwickelte \textit{Language Processing Units} (LPUs), die für die
-sequentielle Sprachverarbeitung optimiert sind und deutlich höhere
-Token-Durchsatzraten als herkömmliche GPU-basierte Infrastrukturen
-erreichen \cite{Groq2024}. Die Kombination aus Open-Source-Lizenz,
-freiem API-Zugriff und geringer Latenz macht LLaMA~3.1-8B zu einer
-geeigneten Fallback-Option für kosteneffiziente Szenarien, in denen
-eine etwas geringere Schlussfolgerungsqualität akzeptabel ist.
+\textbf{LLaMA 3.3-70b-versatile} ist ein Open-Source-Modell von Meta
+mit 70~Milliarden Parametern \cite{Touvron2023}. Es wird über die
+spezialisierte Inferenzplattform \textbf{Groq} bereitgestellt, die
+\textit{Language Processing Units} (LPUs) verwendet -- Chips, die für sequentielles Sprachmodelling optimiert sind und deutlich höhere Token-Verarbeitungsraten als die standardmäßige GPU-basierte Infrastruktur erreichen. \cite{Groq2024}.
 
 \clearpage
 
@@ -340,36 +225,25 @@ eine etwas geringere Schlussfolgerungsqualität akzeptabel ist.
 \label{subsec:llm_herausforderungen}
 % -------------------------------------------------------
 
-Trotz ihrer beeindruckenden Fähigkeiten unterliegen LLMs einigen
-grundlegenden Einschränkungen, die bei ihrer praktischen Anwendung
-berücksichtigt werden müssen \citep{Brown2020}:
+Trotz ihrer beeindruckenden Fähigkeiten unterliegen LLM-Studiengänge bestimmten grundlegenden Einschränkungen, die bei ihrer praktischen Anwendung berücksichtigt werden müssen. \citep{Brown2020}:
 
 \begin{itemize}
     \item \textbf{Halluzinationen:} LLMs neigen dazu, faktisch
-    falsche Informationen mit hoher Wahrscheinlichkeit zu generieren.
-    Da das Modell keine explizite Wissensbasis abfragt, sondern
-    vielmehr statistische Muster aus Trainingsdaten reproduziert,
-    können plausibel klingende, aber faktisch falsche Ausgaben
-    auftreten \citep{OpenAI2023}.
+falsche Informationen mit hoher Wahrscheinlichkeit zu generieren.
+Da das Modell nicht auf eine explizit definierte Wissensbasis zurückgreift, sondern vielmehr statistische Muster aus Trainingsdaten repliziert,
+können plausibel klingende, aber faktisch ungenaue Ausgaben auftreten. \citep{OpenAI2023}. Im zahnmedizinischen Bereich ist dieses Risiko besonders relevant, da ungenaue Preis- oder Behandlungsinformationen das Vertrauen der Patienten untergraben können.
+    \item \textbf{Begrenzte Kontextfenstergröße:} Jeder LLM kann
+nur eine begrenzte Anzahl von Token gleichzeitig verarbeiten.
+In langen Dialogsequenzen kann dies dazu führen, dass frühere
+Nachrichten aus dem Kontext entfernt werden. \citep{Vaswani2017}.
 
-    \item \textbf{Begrenzte Kontextfenstergröße:} Jedes LLM kann
-    nur eine begrenzte Anzahl von Token -- also Wort- oder
-    Zeicheneinheiten -- gleichzeitig verarbeiten. Bei sehr großen
-    strukturierten Datensätzen mit Tausenden von Zeilen kann dies
-    bedeuten, dass nicht alle Daten in einem einzigen Modellaufruf
-    berücksichtigt werden können \citep{Vaswani2017}. Während
-    kleinere Modelle wie GPT-4o-mini und LLaMA~3.1-8B Kontextfenster
-    von 128.000~Tokens bieten, ermöglicht Gemini~2.0~Flash mit
-    1~Million Tokens die Verarbeitung deutlich größerer Datensätze
-    in einem einzigen Durchlauf.
-
-    \item \textbf{Wissensstichtag (Knowledge Cutoff):} LLMs werden
-    mit Daten bis zu einem bestimmten Zeitpunkt trainiert und
-    verfügen daher über kein Wissen über Ereignisse oder
-    Entwicklungen nach diesem Zeitpunkt \citep{Brown2020}. Für die
-    Analyse aktueller Branchendaten ist dies jedoch nicht kritisch,
-    da das Modell nicht auf externem Wissen basiert, sondern auf den
-    hochgeladenen strukturierten Datensätzen.
+    \item \textbf{Fehlendes domänenspezifisches Wissen:} LLMs werden
+mit allgemeinen Schulungsdaten ausgebildet und verfügen nicht über
+praxisspezifische Informationen wie z. B. die spezifischen Behandlungspläne
+und Preislisten einer bestimmten Klinik \citep{Lewis2020}. Dieses
+Problem wird im entwickelten System durch eine Kombination aus
+deterministischen Werkzeugen (Preisdaten, Behandlungspläne)
+und RAG (frühere Patientenkommunikation) angegangen.
 \end{itemize}
 
 % ============================================================
@@ -377,98 +251,50 @@ berücksichtigt werden müssen \citep{Brown2020}:
 \label{sec:agenten}
 % ============================================================
 
-Autonome KI-Agenten stellen eine Weiterentwicklung klassischer
-Sprachmodelle dar. Während ein Sprachmodell lediglich eine einzige
-Antwort auf eine Eingabe generiert und nicht mit seiner Umgebung
-interagieren kann, ist ein KI-Agent in der Lage, selbstständig
-Ziele zu verfolgen, Teilaufgaben zu planen, externe Tools zu nutzen
-und auf Basis von Zwischenergebnissen weitere Entscheidungen zu
-treffen \cite{Wang2024}. Diese Fähigkeit zur autonomen, mehrstufigen
-Aktionsplanung macht KI-Agenten besonders geeignet für komplexe
-Aufgaben wie die automatische Analyse von Datensätzen und die
-Erstellung strukturierter Berichte -- Aufgaben, die mit einem
-einfachen Sprachmodell allein nicht zuverlässig bewältigt werden
-können.
+Autonome KI-Agenten stellen eine Weiterentwicklung traditioneller Sprachmodelle dar. Während ein Sprachmodell lediglich eine einzige Antwort auf eine Eingabe generiert und nicht mit seiner Umgebung interagieren kann, ist ein KI-Agent in der Lage, selbstständig Ziele zu verfolgen, Teilaufgaben zu planen, externe Werkzeuge zu nutzen und auf Basis vorläufiger Ergebnisse weitere Entscheidungen zu treffen. \cite{Wang2024}. Diese Fähigkeit zur autonomen, mehrstufigen
+Die Aktionsplanung macht KI-Agenten besonders geeignet für komplexe Aufgaben wie die Patientenberatung, bei der je nach Anfrage unterschiedliche Tools (Behandlungsplansuche, Preisabfrage, Ampelsystemsuche) abgerufen werden müssen.
 \clearpage
 % ============================================================
 \subsection{Konzept und Funktionsprinzip}
 % ============================================================
 
 Das Konzept des autonomen Agenten ist nicht neu: Frühe Arbeiten
-zur Künstlichen Intelligenz definierten einen Agenten bereits als
-ein System, das eine Umgebung wahrnimmt und basierend auf dieser
-Wahrnehmung Aktionen ausführt, um ein definiertes Ziel zu
-erreichen \cite{Russell2020}. Mit dem Aufkommen
-leistungsfähigerer Sprachmodelle hat dieses Konzept jedoch eine
-grundlegende Erweiterung erfahren: Das LLM übernimmt nun die
-Rolle des zentralen Entscheidungsträgers innerhalb des Agenten.
-Es interpretiert die Aufgabe in natürlicher Sprache, plant die
-notwendigen Schritte und wählt geeignete Werkzeuge zur
-Ausführung dieser Schritte aus \cite{Wang2024}.
-
-Ein wesentlicher Unterschied zu klassischen regelbasierten
-Systemen besteht darin, dass ein LLM-basierter Agent nicht auf
-explizit programmierten Entscheidungsbäumen basiert, sondern
-seine Aktionspläne dynamisch und kontextbezogen aus seinem
-Verständnis der Aufgabe ableitet. Dies ermöglicht eine deutlich
-höhere Flexibilität bei unvorhergesehenen Eingaben und
-variierenden Datensituationen \cite{Wang2024}.
+zur künstlichen Intelligenz definierten einen Agenten als
+ein System, das seine Umgebung wahrnimmt und basierend auf diesen
+sensorischen Eingaben Aktionen ausführt, um einen definierten Zweck zu erreichen.\cite{Russell2020}.Mit dem Aufkommen leistungsfähigerer Sprachmodelle hat dieses Konzept jedoch eine grundlegende Weiterentwicklung erfahren: Das LLM übernimmt nun die Rolle des zentralen Entscheidungsträgers innerhalb des Agenten. Es interpretiert die Aufgabe in natürlicher Sprache, plant die erforderlichen Schritte und wählt geeignete Werkzeuge zur Umsetzung dieser Schritte aus. \cite{Wang2024}.
 
 Ein KI-Agent besteht typischerweise aus folgenden
 Kernkomponenten \cite{Wang2024}:
 
 \begin{itemize}
 
-    \item \textbf{Sprachmodell als Steuereinheit (Gehirn):} Das
-    Sprachmodell bildet den Kern des Agenten. Es ist
-    verantwortlich für das Verständnis der Aufgabe, das Ziehen
-    von Schlussfolgerungen und die Planung der nächsten
-    Aktionsschritte. Es empfängt die Benutzeranfrage,
-    entscheidet selbstständig, welches Werkzeug aufgerufen
-    werden soll, und formuliert die Ergebnisse in natürlicher
-    Sprache.
+    \item \textbf{Sprachmodell als Steuereinheit (Gehirn):} Das Sprachmodell bildet den Kern des Agenten. Es ist verantwortlich für das Verstehen der Aufgabe, das Ziehen von Schlussfolgerungen und die Planung der nächsten Schritte.
 
     \item \textbf{Werkzeuge:} Der Agent verfügt über einen
-    definierten Satz von Werkzeugen, die er je nach Bedarf
-    gezielt aufrufen kann. Jedes Werkzeug ist für eine bestimmte
-    Teilaufgabe zuständig und wird mit einer Beschreibung beim
-    Agenten registriert. Anhand dieser Beschreibung entscheidet
-    das Sprachmodell selbstständig, wann dieses Werkzeug
-    verwendet wird \cite{Wang2024}.
+definierten Satz von Werkzeugen, die er
+bei Bedarf aufrufen kann. Jedes Werkzeug ist einer bestimmten
+Teilaufgabe zugeordnet und wird zusammen mit einer
+Beschreibung beim Agenten protokolliert. Basierend auf dieser Beschreibung
+entscheidet das Sprachmodell selbstständig, wann es
+dieses Werkzeug einsetzt. \cite{Wang2024}.
 
     \item \textbf{Speicher:} Der Agent speichert
-    Zwischenergebnisse und den bisherigen Verlauf der
-    Interaktion, um über mehrere Schritte hinweg kohärente und
-    kontextbezogene Entscheidungen treffen zu können. Ohne
-    diesen Speicher könnte der Agent nicht auf frühere
-    Ergebnisse zugreifen und darauf aufbauend weitere
-    Analyseschritte planen \cite{Wang2024}.
+Zwischenergebnisse und den Verlauf der bisherigen Interaktion,
+um über mehrere Schritte hinweg kohärente und kontextbezogene Entscheidungen treffen zu können.
+    \cite{Wang2024}.
 
-    \item \textbf{Planung:} Der Agent zerlegt eine komplexe
-    Aufgabe in kleinere, sequenziell ausführbare Teilaufgaben.
-    Diese Fähigkeit ist besonders wichtig, wenn mehrere
-    Analyseschritte koordiniert werden müssen, die inhaltlich
-    aufeinander aufbauen \cite{Wang2024}.
+    \item \textbf{Planung:} Der Agent zerlegt eine komplexe Aufgabe in kürzere, aufeinanderfolgende Teilaufgaben.
+Diese Fähigkeit ist besonders wichtig, wenn mehrere Schritte organisiert werden müssen, die aufeinander aufbauen.\cite{Wang2024}.
 
 \end{itemize}
 
-Trotz ihrer Fähigkeiten weisen LLM-basierte Agenten auch
-Einschränkungen auf. Beispielsweise können Fehler in frühen
-Planungsschritten zu fehlerhaften Folgeschritten führen.
-Darüber hinaus besteht die Gefahr sogenannter
-Halluzinationen, bei denen das Sprachmodell plausibel
-klingende, aber faktisch falsche Schlussfolgerungen zieht
-\cite{Wang2024, OpenAI_AgentGuide2025}. Diese Einschränkungen
-müssen bei der Entwicklung und Evaluierung solcher Systeme
-berücksichtigt werden.
-
-Der entscheidende Unterschied zu einem einfachen LLM besteht
-darin, dass der Agent nicht nach einer einzelnen Antwort
-stoppt, sondern in einer iterativen Schleife arbeitet: Er
-beobachtet, schließt, handelt und evaluiert das Ergebnis --
-bis die Aufgabe vollständig gelöst ist. Dieses Prinzip wird
-durch das im folgenden Abschnitt beschriebene
-ReAct-Framework formalisiert.
+Der entscheidende Unterschied zu einem einfachen LLM besteht darin,
+dass der Agent nicht nach einer einzelnen Antwort stoppt,
+sondern in einer evolutionären Schleife agiert: Er
+beobachtet, schlussfolgert, handelt und bewertet das Ergebnis –
+bis die Aufgabe vollständig abgeschlossen ist. Dieses Prinzip wird
+im ReAct-Framework formalisiert,
+wie im folgenden Abschnitt beschrieben.
 
 
 % ============================================================
@@ -480,47 +306,33 @@ Frühe Ansätze zur Verwendung von Sprachmodellen für mehrstufige
 Aufgaben basierten entweder auf reinem Denken -- also der
 Formulierung von Gedankenketten ohne externe Aktionen
 (Gedankenketten-Prompting, \cite{Wei2022}) -- oder auf der
-direkten Ausführung von Aktionen ohne explizite
-Schlussfolgerungen. Beide Ansätze erwiesen sich als
-unzureichend: Reines Denken ohne Aktionen bedeutet, dass das
-Modell keine aktuellen oder externen Informationen einbeziehen
-kann, während Handeln ohne Denken zu unkontrollierten und
-schwer nachvollziehbaren Entscheidungsketten führt
+direkte Umsetzung von Aktionen ohne explizite
+Schlussfolgerungen. Beide Ansätze haben sich bewährt
+unzureichend: Reines Denken ohne Handeln bedeutet, dass die
+Das Modell kann keine aktuellen oder externen Informationen einbeziehen.
+während Handeln ohne Nachdenken zu unkontrolliertem und unkontrolliertem Handeln führt
+schwer nachvollziehbare Entscheidungsketten
 \cite{Yao2022}.
 
-Das ReAct-Framework (\textit{Reasoning and Acting}) wurde 2022
-von Yao et al.\ als Lösung für dieses Problem eingeführt. Es
-beschreibt eine Methode, bei der ein Sprachmodell zwischen
-explizitem Denken und konkreten Aktionen (Handeln) wechselt,
-wobei das Ergebnis jeder Aktion direkt in den nächsten
-Denkschritt einfließt \cite{Yao2022}. Dies schafft eine
-transparente und nachvollziehbare Entscheidungskette, die die
-Stärken des logischen Denkens mit der Fähigkeit zur Interaktion
-mit externen Werkzeugen verbindet.
+Das ReAct-Framework (\textit{Reasoning and Acting}) wurde 2022 von Yao et al. als mögliche Lösung für dieses Problem eingeführt.
+Es beschreibt eine Methode, bei der ein Sprachmodell zwischen explizitem Denken und spezifischen Handlungen wechselt, wobei das Ergebnis jeder Handlung den nächsten Schritt im Denkprozess direkt beeinflusst. \cite{Yao2022}.
 
 Der ReAct-Zyklus besteht aus drei sich wiederholenden
-Schritten, die so lange ausgeführt werden, bis der Agent zu
-einer endgültigen Antwort gelangt \cite{Yao2022}:
+Schritten \cite{Yao2022}:
 
 \begin{itemize}
 
     \item \textbf{Gedanke:} Der Agent analysiert den aktuellen
     Zustand der Aufgabe und formuliert intern einen Gedanken
-    zum nächsten Schritt. Dieser Schritt ist für den Benutzer
-    nicht direkt sichtbar, dient aber als Grundlage für die
-    nachfolgende Aktion.
+    zum nächsten Schritt.
 
     \item \textbf{Aktion:} Basierend auf dem Gedanken wählt
     der Agent ein geeignetes Werkzeug aus und ruft es mit den
-    entsprechenden Parametern auf. Die Auswahl erfolgt autonom
-    auf Basis der registrierten Werkzeugbeschreibungen
-    \cite{Yao2022}.
+    entsprechenden Parametern auf.
 
-    \item \textbf{Beobachtung:} Der Agent erhält das Ergebnis
-    der ausgeführten Aktion und wertet es aus. Basierend auf
-    dieser Beobachtung entscheidet er, ob die Aufgabe
-    abgeschlossen ist oder ob ein weiterer
-    Denk-Handlungs-Beobachtungs-Zyklus erforderlich ist.
+    \item \textbf{Beobachtung:} Der Agent empfängt das Ergebnis
+der ausgeführten Aktion und wertet es aus. Basierend auf dieser Bewertung entscheidet er, ob die Aufgabe
+abgeschlossen ist oder ob ein weiterer Durchlauf erforderlich ist.
 
 \end{itemize}
 
@@ -537,14 +349,7 @@ einer endgültigen Antwort gelangt \cite{Yao2022}:
 \label{sec:langgraph}
 % ============================================================
 
-LangChain und LangGraph sind zwei eng verwandte
-Open-Source-Frameworks zur Entwicklung von LLM-basierten
-Anwendungen. LangChain stellt die technische
-Infrastrukturschicht bereit, während LangGraph die
-Orchestrierung autonomer Agenten als zustandsbehaftete,
-gerichtete Graphen ermöglicht \citep{LangGraph2024}. Beide
-Frameworks bauen aufeinander auf und ergänzen sich in ihren
-jeweiligen Verantwortungsbereichen.
+LangChain und LangGraph sind zwei verwandte Open-Source-Frameworks zur Entwicklung von LLM-basierten Anwendungen. LangChain stellt das technische Backend und die Infrastruktur bereit, während LangGraph die Orchestrierung unabhängiger Agenten als gerichtete, zustandsbehaftete Graphen ermöglicht. \citep{LangGraph2024}.
 
 % -------------------------------------------------------
 \subsection{LangChain als Infrastrukturschicht}
@@ -558,12 +363,7 @@ bietet drei wesentliche Funktionen:
 
 \begin{itemize}
 
-    \item \textbf{Tool-Abstraktion:} LangChain ermöglicht es,
-    beliebige Funktionen als strukturierte Werkzeuge zu
-    definieren, die ein Sprachmodell unabhängig aufrufen kann.
-    Jedes Werkzeug wird mit einem Namen und einer Beschreibung
-    registriert. Basierend darauf entscheidet das Modell
-    selbstständig, wann dieses Werkzeug verwendet wird
+    \item \textbf{Tool-Abstraktion:} LangChain und LangGraph sind zwei verwandte Open-Source-Frameworks zur Entwicklung von LLM-basierten Anwendungen. LangChain stellt das technische Backend und die Infrastruktur bereit, während LangGraph die Orchestrierung unabhängiger Agenten als gerichtete, zustandsbehaftete Graphen ermöglicht.
     \citep{LangChain2024}.
 
     \item \textbf{LLM-Schnittstelle:} LangChain bietet eine
@@ -573,10 +373,10 @@ bietet drei wesentliche Funktionen:
     \citep{LangChain2024}.
 
     \item \textbf{Nachrichtenformatierung:} LangChain definiert
-    einheitliche Nachrichtenstrukturen zur Steuerung des
-    Gesprächsablaufs zwischen Benutzer und Agent. Dadurch wird
-    sichergestellt, dass der Kontext über mehrere
-    Interaktionsschritte hinweg kohärent bleibt
+einheitliche Nachrichtenstrukturen zur Steuerung des
+Gesprächsflusses zwischen Benutzer und Agent. Dies
+gewährleistet, dass der Kontext über mehrere
+Interaktionsschritte hinweg kohärent bleibt.
     \citep{LangChain2024}.
 
 \end{itemize}
@@ -588,11 +388,9 @@ bietet drei wesentliche Funktionen:
 
 LangGraph ist eine Erweiterung von LangChain, die speziell für
 die Entwicklung zustandsbehafteter, mehrstufiger KI-Agenten
-konzipiert wurde \citep{LangGraph2024}. Während LangChain die
-technischen Bausteine bereitstellt, übernimmt LangGraph deren
-Orchestrierung als gerichteten Graphen. Die Knoten
-repräsentieren dabei einzelne Verarbeitungsschritte, die Kanten
-die Übergänge zwischen diesen Schritten.
+konzipiert wurde \citep{LangGraph2024}. Die Knoten
+repräsentieren einzelne Verarbeitungsschritte, während die Kanten
+den Übergang von einem Schritt zum nächsten darstellen.
 
 LangGraph erfüllt drei Hauptaufgaben:
 
@@ -604,19 +402,15 @@ LangGraph erfüllt drei Hauptaufgaben:
     entscheiden, welches Werkzeug im nächsten Schritt aufgerufen
     werden soll \citep{LangGraph2024}.
 
-    \item \textbf{Zustandsverwaltung:} Die gesamte
-    Nachrichtenhistorie zwischen Benutzer und Agent wird
-    persistent im Graphen gespeichert und in jedem
-    Verarbeitungsschritt automatisch weitergegeben. Dies
-    ermöglicht eine kohärente, mehrstufige Analyse, in der der
-    Agent in späteren Schritten auf frühere Zwischenergebnisse
-    zugreifen kann \citep{LangGraph2024}.
+    \item \textbf{Zustandsverwaltung:} Der gesamte
+Nachrichtenverlauf zwischen Benutzer und Agent wird
+dauerhaft im Graph gespeichert und in jeder Verarbeitungsphase automatisch weitergeleitet.
+    \citep{LangGraph2024}.
 
     \item \textbf{Werkzeugzuweisung:} Basierend auf den
-    Beschreibungen der registrierten Werkzeuge entscheidet das
-    Sprachmodell automatisch, welches Werkzeug für den aktuellen
-    Analyseschritt am besten geeignet ist -- ohne dass diese
-    Entscheidung explizit programmiert werden muss.
+Beschreibungen der registrierten Werkzeuge entscheidet das
+Sprachmodell automatisch, welches Werkzeug für den jeweiligen
+Schritt am besten geeignet ist.
 
 \end{itemize}
 
@@ -639,171 +433,154 @@ Typische Einsatzgebiete    & Infrastrukturschicht  & Agenten-Steuerung \\
 \end{table}
 
 %------------------------------------------------------------------
-\section{Retrieval-Augmented Generation}
+\section{Retrieval-Augmented Generation (RAG)}
 \label{sec:rag_grundlagen}
 %------------------------------------------------------------------
 
-Obwohl LLMs ein beeindruckendes allgemeines Weltwissen besitzen,
-unterliegen sie zwei grundlegenden Einschränkungen für spezialisierte
-Anwendungen: Erstens ist ihr Wissen auf den Trainingszeitraum begrenzt
-(\textit{Knowledge Cutoff}), und zweitens neigen sie dazu, bei spezifischen
-Fakten plausibel klingende, aber inhaltlich falsche Informationen zu
-generieren -- ein Phänomen, das als \textit{Halluzination} bezeichnet
-wird \cite{Ji2023}. Für einen Dental-Verkaufsassistenten, der auf
-klinikspezifischen Gesprächsmustern, authentischen Formulierungen und
-echten Patientenerfahrungen aufbauen soll, ist diese Einschränkung
-fundamental.
+\textit{Retrieval-Augmented Generation} (RAG) ist ein Ansatz,
+der die Stärken generativer Sprachmodelle mit gezielten
+Suchen in externen Wissensquellen kombiniert. Das Kernproblem,
+das RAG angeht, ist das sogenannte \textit{Knowledge Cutoff}
+von LLMs: Da Sprachmodelle ausschließlich auf ihren
+Trainingsdaten basieren, fehlt ihnen aktuelles,
+domänenspezifisches oder unternehmensinternes Wissen
+\citep{Lewis2020}. RAG löst dieses Problem, indem es relevante Informationen aus einer externen Wissensbasis zur Laufzeit abruft und diese dem LLM als Kontext bereitstellt.
 
-\textit{Retrieval-Augmented Generation} (RAG) ist ein von Lewis
-et al.\ (2020) vorgestelltes Paradigma, das die Stärken von
-Sprachmodellen (Textverständnis, Formulierung) mit denen
-klassischer Informationsretrieval-Systeme (faktentreue,
-aktuelle Wissensquellen) kombiniert \cite{Lewis2020}. Im Gegensatz
-zu reinen LLMs, die ausschließlich auf ihr Trainingswissen
-zurückgreifen, können RAG-Systeme bei jeder Anfrage externe
-Wissensdokumente abrufen und in den Generierungsprozess einbetten.
+Im Kontext des in dieser Arbeit entwickelten Systems ermöglicht RAG dem Agenten, auf reale Patientenkonsultationen der Zahnklinik Reyna zurückzugreifen – Wissen, das weder in den Trainingsdaten eines generischen Sprachmodells enthalten ist noch kosteneffektiv durch herkömmliches Feintuning integriert werden könnte.
 
 %------------------------------------------------------------------
-\subsection{RAG-Pipeline: Indexierung und Abfrage}
-\label{subsec:rag_pipeline}
+\subsection{Grundprinzip und Ablauf}
+\label{subsec:rag_prinzip}
 %------------------------------------------------------------------
 
-Eine RAG-Pipeline besteht aus zwei klar getrennten Phasen, die
-in Abbildung~\ref{fig:rag_pipeline} schematisch dargestellt sind:
+Ein RAG-System gliedert sich in zwei Hauptphasen \citep{Lewis2020}:
 
-\paragraph{Phase 1 -- Indexierung (einmalig):}
-Die Quelldokumente -- im Fall des Reyna-Systems reale
-WhatsApp-Patientengespräche -- werden zunächst in kleinere
-Textabschnitte (\textit{Chunks}) zerlegt. Anschließend wird jeder
-Chunk durch ein \textit{Embedding-Modell} in einen hochdimensionalen
-Zahlenvektor transformiert, der die semantische Bedeutung des Textes
-kodiert. Diese Vektoren werden zusammen mit dem ursprünglichen Text
-in einer \textit{Vektordatenbank} (im Reyna-System: ChromaDB)
-gespeichert.
+\begin{enumerate}
 
-\paragraph{Phase 2 -- Abfrage (bei jeder Anfrage):}
-Stellt ein Nutzer eine Frage, wird diese durch dasselbe
-Embedding-Modell in einen Abfragevektor transformiert. Die
-Vektordatenbank sucht anschließend durch \textit{Ähnlichkeitssuche}
-die $k$ semantisch ähnlichsten Chunks (\textit{Top-k Retrieval}).
-Diese werden dem LLM zusammen mit der ursprünglichen Frage als
-zusätzlicher Kontext übergeben, sodass das Modell seine Antwort
-auf verifizierten Quelltexten stützt.
+    \item \textbf{Indexierungsphase (Offline):}
+    Die Quelldokumente werden in semantisch kohärente Abschnitte
+    (\textit{Chunks}) aufgeteilt. Jeder Chunk wird mithilfe eines
+    Einbettungsmodells (\textit{Embedding Model}) in einen
+    hochdimensionalen Vektor transformiert und zusammen mit
+    Metadaten in einer Vektordatenbank persistent gespeichert.
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.85\textwidth]{./images/datenfluss.png}
-    \caption{RAG-Pipeline: Indexierungsphase (einmalig) und
-             Abfragephase (bei jeder Nutzeranfrage). Im
-             Reyna-System basiert die Wissensbasis auf realen
-             WhatsApp-Patientengesprächen.}
-    \label{fig:rag_pipeline}
-\end{figure}
+    \item \textbf{Abfragephase (Online):}
+    Wenn ein Benutzer eine Anfrage stellt, wird diese ebenfalls in einen Vektor umgewandelt.
+Das System durchsucht dann die Vektordatenbank nach den Dokumentabschnitten, die
+semantisch am ähnlichsten sind. (\textit{Top-k Retrieval})
+    und übergibt dies als Kontextinformation an das LLM. Das
+Modell generiert eine Antwort basierend auf dem
+abgerufenen Kontext und seinen Trainingsdaten.
+
+\end{enumerate}
+
+The key advantage over a pure LLM approach
+is that the system doesn't have to derive complete domain-specific
+knowledge from training; instead, up-to-date
+and practice-specific content is incorporated at runtime.
+This significantly reduces the risk of hallucinations, since the
+agent is based on factually verified documents \citep{Lewis2020}.
 
 %------------------------------------------------------------------
-\subsection{Vektordatenbanken und Ähnlichkeitssuche}
+\subsection{Vektordatenbanken und Einbettungsmodelle}
 \label{subsec:vektordatenbanken}
 %------------------------------------------------------------------
 
-Das Herzstück jeder RAG-Pipeline ist die effiziente
-Ähnlichkeitssuche über hochdimensionale Vektoren. Klassische
-relationale Datenbanken sind für exakte Gleichheitsabfragen
-optimiert und ungeeignet für diesen Zweck. \textit{Vektordatenbanken}
-wie ChromaDB \cite{Chroma2023}, Pinecone oder Weaviate implementieren
-spezialisierte Algorithmen für die Approximate Nearest Neighbor
-(ANN)-Suche, die auch bei Millionen von Vektoren in Millisekunden
-relevante Ergebnisse liefern.
+Vektordatenbanken sind spezialisierte Datenbanksysteme, die für die effiziente Speicherung und Ähnlichkeitssuche in hochdimensionalen Vektorfeldern optimiert sind. Im Gegensatz zu traditionellen relationalen Datenbanken ermöglichen sie die effiziente Speicherung von Vektordaten und die Suche nach Ähnlichkeiten in hochdimensionalen Vektorfeldern.
+\textit{semantische Ähnlichkeitssuche}: Abfragen werden
+anhand ihrer inhaltlichen Bedeutung -- nicht anhand exakter
+Begriffsübereinstimmung -- mit gespeicherten Vektoren
+verglichen \citep{Pan2023}.
 
-Das zentrale Ähnlichkeitsmaß ist die \textit{Kosinus-Ähnlichkeit}:
+Ein weit verbreitetes Maß für die Ähnlichkeit zweier Vektoren
+$\mathbf{u}, \mathbf{v} \in \mathbb{R}^n$ ist die
+\textit{Kosinusähnlichkeit}:
 
 \begin{equation}
-    \text{cosine}(\mathbf{a}, \mathbf{b}) =
-    \frac{\mathbf{a} \cdot \mathbf{b}}{\|\mathbf{a}\| \cdot \|\mathbf{b}\|}
+    \cos(\mathbf{u}, \mathbf{v}) =
+    \frac{\mathbf{u} \cdot \mathbf{v}}
+    {\|\mathbf{u}\| \cdot \|\mathbf{v}\|}
     \label{eq:cosine}
 \end{equation}
 
-Ein Wert nahe $1{,}0$ bedeutet hohe semantische Ähnlichkeit,
-ein Wert nahe $0{,}0$ bedeutet keine inhaltliche Verwandtschaft.
-Im Reyna-System gilt ein Gesprächschunk als relevant, wenn seine
-Kosinus-Ähnlichkeit zur Abfrage einen Schwellenwert von $0{,}2$
-überschreitet (Distanz $< 0{,}8$ in der internen ChromaDB-Metrik).
+Ein Wert nahe $+1$ zeigt hohe semantische Ähnlichkeit an,
+während ein Wert nahe $0$ semantische Unähnlichkeit signalisiert.
+Im System wird der Kosinusabstand $d = 1 - \cos$ als Distanzmaß
+verwendet; Treffer mit $d < 0{,}8$ gelten als ausreichend ähnlich
+und werden dem Agenten als Kontext übergeben.
 
-Für die Vektorgenerierung wird das Modell
-\texttt{all-MiniLM-L6-v2} aus der
-\texttt{sentence-transformers}-Bibliothek \cite{Reimers2019}
-verwendet. Es erzeugt 384-dimensionale Einbettungsvektoren und
-ist speziell für semantische Ähnlichkeitsaufgaben optimiert.
-Der lokale Betrieb ohne externe API-Aufrufe war dabei ein
-entscheidender Auswahlgrund.
-
-%------------------------------------------------------------------
-\section{Verkaufspsychologie im digitalen Dialog}
-\label{sec:verkaufspsychologie}
-%------------------------------------------------------------------
-
-Technische Leistungsfähigkeit allein macht keinen effektiven
-Verkaufsassistenten. Die Forschung zu Überzeugungsprozessen
-zeigt, dass Kaufentscheidungen -- insbesondere bei hochpreisigen,
-emotional besetzten Leistungen wie Dentalbehandlungen -- von
-psychologischen Faktoren maßgeblich beeinflusst werden
-\cite{Kahneman2011}. Für den Reyna-Agenten wurde daher ein
-systematisches Verkaufspsychologie-Framework direkt in den
-Systemprompt integriert.
-
-%------------------------------------------------------------------
-\subsection{Die sechs Überzeugungsprinzipien nach Cialdini}
-\label{subsec:cialdini}
-%------------------------------------------------------------------
-
-Robert B. Cialdini identifizierte in seinem Standardwerk
-\textit{„Influence: The Psychology of Persuasion"} sechs
-universelle Prinzipien der Überzeugung, die in unterschiedlichen
-kulturellen und kommunikativen Kontexten nachweislich wirksam sind
-\cite{Cialdini1984}. Tabelle~\ref{tab:cialdini} fasst die sechs
-Prinzipien und ihre konkrete Anwendung im Reyna-System zusammen.
+\textbf{ChromaDB} ist eine quelloffene Vektordatenbank, die
+speziell für den Einsatz in LLM-Anwendungen entwickelt wurde
+\citep{ChromaDB2023}. Es bietet integrierte Unterstützung für
+Einbettungsfunktionen, persistente lokale Datenspeicherung ohne
+externen Server und eine einfache Python-API, die sich nahtlos in LangChain integriert.
+\textbf{Einbettungsmodelle} (Embedding Models) transformieren
+Text in dichte Vektoren, sodass semantisch ähnliche Texte nahe
+beieinander im Vektorraum liegen. Sentence-Transformer-Modelle
+\citep{Reimers2019} Spezialisiert auf die Darstellung ganzer Sätze
+oder Textpassagen als kompakte Einbettungen und
+erzielen besonders gute Ergebnisse bei der semantischen
+Ähnlichkeitssuche. Die Implementierung nutzt die
+Standard-ChromaDB-Integrationsfunktion, die auf einem
+vortrainierten Sentence-Transformer-Modell basiert und
+lokal ohne zusätzliche API-Kosten ausgeführt werden kann.
 
 \begin{table}[H]
 \centering
-\caption{Cialdinis Überzeugungsprinzipien im Reyna-Systemprompt}
-\label{tab:cialdini}
+\caption{Vergleich ausgewählter Vektordatenbanken für
+         LLM-Anwendungen}
+\label{tab:vektordatenbanken}
 \small
-\begin{tabularx}{\textwidth}{lXX}
+\begin{tabular}{llll}
 \toprule
-\textbf{Prinzip} & \textbf{Definition} & \textbf{Anwendung in Reyna} \\
+\textbf{Datenbank} & \textbf{Lizenz} & \textbf{Deployment}
+  & \textbf{LangChain-Integration} \\
 \midrule
-Social Proof      & Menschen orientieren sich am Verhalten anderer &
-    \textit{„Jedes Jahr kommen Tausende aus dem DACH-Raum zu uns."} \\
-Autorität         & Experten-Empfehlungen wird stärker vertraut &
-    \textit{„Ihre Behandlung wird von unserem Professor persönlich geplant."} \\
-Reziprozität      & Wer gibt, erhält zurück &
-    Vollständige, kostenfreie Informationen zuerst \\
-Commitment        & Kleine Ja's führen zum großen Ja &
-    \textit{„Ist Ihnen Qualität und Langlebigkeit wichtig?"} \\
-FOMO              & Knappes Gut wird wertvoller &
-    \textit{„Unsere Termine sind zu 80\,\% ausgebucht."} \\
-Verlustaversion   & Verluste schmerzen stärker als Gewinne &
-    \textit{„Jedes Jahr ohne Behandlung verstärkt den Knochenschwund."} \\
+ChromaDB    & Apache 2.0  & Lokal / Cloud & Nativ \\
+Pinecone    & Proprietär  & Cloud (SaaS)  & Nativ \\
+Weaviate    & BSD/Managed & Lokal / Cloud & Vorhanden \\
+FAISS       & MIT         & Lokal (RAM)   & Vorhanden \\
 \bottomrule
-\end{tabularx}
+\end{tabular}
 \end{table}
 
+ChromaDB wurde für dieses Projekt ausgewählt, weil es eine vollständig
+lokale Ausführung ohne die Notwendigkeit externer Dienste ermöglicht, was sowohl
+den Datenschutzanforderungen gerecht wird als auch keine zusätzlichen
+laufenden Kosten verursacht.
+
 %------------------------------------------------------------------
-\subsection{Einwandbehandlung als Dialogelement}
-\label{subsec:einwandbehandlung}
+\subsection{Dokument-Chunking}
+\label{subsec:chunking}
 %------------------------------------------------------------------
 
-Neben den Grundprinzipien ist die \textit{Einwandbehandlung}
-(Objection Handling) ein zentrales Element professionellen
-Vertriebs \cite{Carnegie1936}. Typische Patienteneinwände im
-Dental-Kontext umfassen Preisvergleiche mit anderen Kliniken,
-allgemeine Behandlungsangst, Zögerlichkeit bei der Entscheidung
-sowie Anfragen nach detaillierten Preislisten. Der
-Reyna-Systemprompt enthält für jeden Einwandtyp eine spezifische,
-psychologisch fundierte Antwortstruktur, die sachlich informiert,
-Vertrauen aufbaut und gleichzeitig den Abschluss fördert.
+Ein zentrales Element jeder RAG-Pipeline ist die Aufteilung
+von Quelldokumenten in Abschnitte geeigneter Größe (\textit{Chunks}).
+Zu kleine Chunks verlieren den dialogischen Zusammenhang einer
+Aussage; zu große Chunks enthalten irrelevante Informationen und
+verbrauchen unnötig Kapazität im Kontextfenster des LLMs
+\citep{Lewis2020}.
 
-Dabei gelten klare ethische Grenzen: Medizinische
-Kontraindikationen haben stets Vorrang vor Verkaufszielen,
-Preise werden ausschließlich als Richtwerte kommuniziert,
-und bei Fragen, die eine ärztliche Diagnose erfordern, wird
-konsequent an den behandelnden Arzt verwiesen.
+Im Kontext von Chat-Protokollen wie WhatsApp-Gesprächen eignet
+sich eine \textit{nachrichtenbasierte Segmentierung}: Eine feste Anzahl aufeinanderfolgender Nachrichten bildet einen Chunk. Dieser Ansatz erhält den dialogischen Kontext einer Konversation und erleichtert es dem Agenten, Frage-Antwort-Strukturen aus früheren Patientengesprächen zu verstehen. In der entwickelten Implementierung werden 10 aufeinanderfolgende Nachrichten zu einem Chunk zusammengefasst. Systemgenerierte Inhalte wie Mediendateiverweise, Sticker oder gelöschte Nachrichten werden vor der Indizierung herausgefiltert.
+
+\begin{table}[H]
+\centering
+\caption{Vergleich von Chunking-Strategien für Chat-Protokolle}
+\label{tab:chunking}
+\small
+\begin{tabular}{lp{5cm}p{4cm}}
+\toprule
+\textbf{Strategie} & \textbf{Beschreibung} & \textbf{Eignung} \\
+\midrule
+Zeichenbasiert   & Feste Zeichenlänge (z.\,B.\ 512 Zeichen) &
+  Ungeeignet: zerschneidet Sätze \\
+Satzbasiert      & Ein Satz pro Chunk &
+  Zu feingranular: kein Kontext \\
+Nachrichtenbasiert & $N$ Nachrichten pro Chunk &
+  Geeignet: Dialog-Kontext bleibt erhalten \\
+Semantisch       & Inhaltlich zusammenhängende Blöcke &
+  Aufwendig: erfordert Klassifizierung \\
+\bottomrule
+\end{tabular}
+\end{table}

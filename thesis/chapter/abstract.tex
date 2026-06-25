@@ -1,67 +1,86 @@
 %!TEX root = ../main.tex
 \chapter*{Kurzfassung}
 
-Diese Bachelorarbeit beschreibt die Entwicklung von \textit{Reyna} -- einem autonomen,
-KI-gestützten Dental-Verkaufsassistenten für die Beratung internationaler Patienten
-im Bereich des Zahntourismus. Angesichts des wachsenden Bedarfs an rund um die Uhr
-verfügbaren, mehrsprachigen Beratungslösungen befasst sich die Arbeit mit dem Problem,
-dass die initiale Patientenberatung in Dentalzentren stark personalintensiv ist und
-häufig an Qualitätskonsistenz, Verfügbarkeit und verkaufspsychologischer Kompetenz
-mangelt.
+Diese Bachelorarbeit beschreibt die Entwicklung eines KI-basierten Verkaufsassistenten für die Dentalbranche am Beispiel der Zahnklinik Reyna. Ausgangspunkt ist das Problem, dass es Zahnarztpraxen oft an effizienten digitalen Werkzeugen für die Patientenkommunikation mangelt: Patienten fühlen sich von komplexen Behandlungsplänen überfordert, stellen viele ähnliche Fragen zu Kosten und Abläufen, die das Praxispersonal manuell beantworten muss. Ziel dieser Arbeit ist die Entwicklung eines autonomen KI-Chatbots, der Patienten durch die Erstberatung führt, individuelle Behandlungspläne verständlich erklärt und Preisanfragen selbstständig beantwortet.
 
-Das entwickelte System ermöglicht es Patienten, über eine chatbasierte Weboberfläche
-mit einer KI-Beraterin in natürlicher Sprache zu interagieren, die sie strukturiert
-durch eine sechsstufige Patientenaufnahme führt, den optimalen Behandlungsplan
-automatisch auswählt und mit Bild sowie aktuellem Preis präsentiert. Das System
-basiert auf dem ReAct-Agentenkonzept (\textit{Reasoning + Acting}) und wurde mit dem
-\textit{LangGraph}-Framework und dem Sprachmodell GPT-4o-mini über die
-OpenRouter-API implementiert. Der Agent verfügt über sieben spezialisierte Werkzeuge,
-darunter ein ChromaDB-gestütztes Retrieval-Augmented-Generation-Modul (RAG), das auf
-220 indexierten Chunks aus realen WhatsApp-Patientengesprächen basiert, sowie eine
-dynamische Preisauskunft aus einer editierbaren JSON-Konfigurationsdatei.
+Das entwickelte System \textit{DentalSalesChat} basiert auf dem
+ReAct-Agenten\-konzept (\textit{Reasoning + Acting}) und wurde
+mit dem \textit{LangGraph}-Framework sowie dem Sprachmodell
+\textit{GPT-4o-mini} über die OpenAI-API als primärem Anbieter
+implementiert. Gemini~2.0~Flash (Google) und
+LLaMA~3.3-70b-versatile (Groq) fungieren als automatische
+Fallback-Optionen bei API-Ausfällen oder Ratenbegrenzungen.
+Ein zentrales Systemmerkmal ist ein \textit{RAG}-System
+(\textit{Retrieval-Augmented Generation}) auf Basis von
+\textit{ChromaDB}: Echte WhatsApp-Patientengespräche der Klinik
+werden vektorisiert und indexiert, sodass der Agent bei
+ähnlichen Patientenanfragen kontextuell passende Gesprächsbeispiele
+abrufen kann.
 
-Die Systemarchitektur folgt einem dreischichtigen Modell: Eine mit Next.js~15
-implementierte Webanwendung bildet die Präsentationsschicht, ein FastAPI-Server
-verarbeitet die Anwendungslogik, und die Agentenlogikschicht kapselt die gesamte
-KI-Intelligenz. Verkaufspsychologische Prinzipien nach Cialdini -- darunter Social
-Proof, FOMO und Verlustangst -- sowie strukturierte Einwandbehandlungsstrategien
-sind direkt im Systemprompt kodiert. Medizinische Kontraindikationen, insbesondere
-die HbA1c-Regel bei Diabetikern mit Implantatwunsch, werden vom Agenten autonom
-und korrekt behandelt.
+Der Agent verfügt über sieben spezialisierte Funktionen:
+Abruf von Behandlungsinformationen und Pflegetipps,
+Erläuterung hochgeladener Behandlungspläne (PDF/DOCX),
+Automatische Auswahl des passenden Behandlungsplans,
+Präsentation spezifischer Standardpläne (ALL-ON-6, ALL-ON-4, ZIGOMA, Veneers, E-Max und Zirkonoxid-Lösungen),
+Preisanfragen und RAG-basierte Suche in früheren Patientenberatungen.
 
-Die identifizierten Einschränkungen des Systems -- insbesondere die fehlende
-Mehrbenutzerunterstützung und der deaktivierte Sprachassistent -- bieten konkrete
-Ansatzpunkte für zukünftige Entwicklungen.
+Die Systemarchitektur ist dreistufig aufgebaut:
+Eine mit Next.js implementierte Webanwendung bildet die Präsentationsschicht, ein FastAPI-Server verarbeitet die Anwendungslogik, und die Agentenlogikschicht kapselt die gesamte KI-Intelligenz, einschließlich des RAG-Systems.
+
+Alle drei definierten Erfolgskriterien – autonome Patientenberatung mit RAG-Unterstützung, strukturierte Behandlungsplanpräsentation und multimodale Eingabe per Bild- und Dokumenten-Upload – wurden während der Evaluierung vollständig erfüllt.
+
+Diese Arbeit zeigt, dass ein LLM-basierter ReAct-Agent,
+in Kombination mit einem domänenspezifischen RAG-System und
+deterministischen Werkzeugen, eine flexible und kostengünstige
+Alternative zu proprietären Chatbot-Lösungen für
+Zahnarztpraxen bietet.
 
 \newpage
 \chapter*{Abstract}
 
-This bachelor's thesis presents the development of \textit{Reyna} -- an autonomous,
-AI-powered dental sales assistant designed for the consultation of international
-patients in the context of dental tourism. Given the growing demand for 24/7
-multilingual advisory solutions, this work addresses the challenge that initial
-patient consultation in dental centres is highly labour-intensive and frequently
-lacks quality consistency, availability, and sales-psychological competence.
+This bachelor's thesis presents the development of an AI-based
+sales assistant for the dental sector, exemplified by the
+Reyna Dental clinic. The underlying problem is that dental
+practices often lack efficient digital tools for patient
+communication: patients are overwhelmed by complex treatment
+plans, repeatedly ask similar questions about costs and procedures,
+and clinic staff must answer these queries manually. The goal
+is to develop an autonomous AI chatbot that guides patients
+through the initial consultation, explains individual treatment
+plans in understandable terms, and independently responds to
+price inquiries.
 
-The developed system allows patients to interact with an AI consultant via a
-chat-based web interface in natural language. The assistant guides them through a
-structured six-step patient intake process, automatically selects the optimal
-treatment plan, and presents it with an image and current pricing. The system is
-based on the ReAct agent paradigm (\textit{Reasoning + Acting}) and was implemented
-using the \textit{LangGraph} framework and the GPT-4o-mini language model, accessed
-via the OpenRouter API. The agent is equipped with seven specialised tools, including
-a ChromaDB-backed Retrieval-Augmented Generation (RAG) module trained on 220 indexed
-chunks from real WhatsApp patient conversations, as well as dynamic pricing from an
-editable JSON configuration file.
+The developed system \textit{DentalSalesChat} is based on the
+ReAct agent paradigm (\textit{Reasoning + Acting}) and was
+implemented using the \textit{LangGraph} framework with
+\textit{GPT-4o-mini} (OpenAI) as the primary language model.
+Gemini~2.0~Flash (Google) and LLaMA~3.3-70b-versatile (Groq)
+serve as automatic fallback options in the event of API failures
+or rate limitations. A central feature of the system is a
+\textit{RAG} (\textit{Retrieval-Augmented Generation}) pipeline
+built on \textit{ChromaDB}: real WhatsApp patient conversations
+from the clinic are vectorized and indexed, enabling the agent
+to retrieve contextually relevant conversation examples
+for similar patient inquiries.
 
-The system follows a three-tier architecture: a Next.js~15 web application forms
-the presentation layer, a FastAPI server handles the application logic, and the agent
-logic layer encapsulates all AI intelligence. Sales-psychological principles based on
-Cialdini -- including social proof, FOMO, and loss aversion -- as well as structured
-objection-handling strategies are encoded directly in the system prompt. Medical
-contraindications, in particular the HbA1c rule for diabetic patients requiring
-implants, are handled autonomously and correctly by the agent.
+The agent is equipped with seven specialized tools: retrieval
+of dental treatment information, care tips, explanation of
+uploaded treatment plans (PDF/DOCX), automatic selection of
+the most suitable treatment plan, presentation of specific
+standard plans (ALL-ON-6, ALL-ON-4, ZIGOMA, veneers, E-Max
+and zirconia solutions), price queries, and RAG-based search
+across historical patient conversations.
 
-The identified limitations of the system -- notably the lack of multi-user support
-and the disabled voice assistant -- provide concrete starting points for future
-development.
+The system architecture follows a three-tier model: a Next.js
+web application forms the presentation layer, a FastAPI server
+handles the application logic, and the agent logic layer
+encapsulates all AI intelligence including the RAG system.
+All three defined success criteria -- autonomous patient
+advisory with RAG support, structured treatment plan
+presentation, and multimodal input via image and document
+upload -- were fully met during evaluation.
+
+This work demonstrates that an LLM-based ReAct agent combined
+with a domain-specific RAG system and deterministic tools
+provides a flexible and cost-effective alternative to
+proprietary chatbot solutions for dental practices.

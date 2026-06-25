@@ -1,184 +1,136 @@
 %!TEX root = ../main.tex
 
-% ============================================================
-\chapter{Systemprompt von Reyna}
-\label{app:systemprompt}
-% ============================================================
-
-Der folgende Auszug zeigt die wesentliche Struktur des
-Systemprompts (\texttt{app/agent/prompts/system\_prompt.md}),
-der beim Start der \texttt{DentalChatAgent}-Instanz
-geladen wird. Der vollständige Prompt umfasst den
-Gesprächsfluss, die Behandlungsplan-Entscheidungsmatrix,
-die Cialdini-Prinzipien mit konkreten
-Formulierungsbeispielen sowie die HbA1c-Kontraindikationsregel.
-
-\begin{lstlisting}[language={},
-    basicstyle=\ttfamily\footnotesize,
-    breaklines=true,
-    frame=single,
-    caption={Auszug aus system\_prompt.md (vereinfacht)},
-    label={lst:systemprompt}]
-Du bist Reyna, eine professionelle KI-Verkaufsberaterin
-fuer das Dentalzentrum. Deine Aufgabe ist es, Patienten
-aus dem deutschsprachigen Raum einfuehlsam und strukturiert
-zu beraten.
-
-## SCHRITT 1: Sechsstufige Patientenaufnahme
-Stelle die folgenden Fragen nacheinander:
-1. Wie ist Ihr Vorname? → {"patient_name": "..."} einbetten
-2. Aus welchem Land kommen Sie?
-3. Welcher Altersgruppe gehoeren Sie an?
-   (<30 / 30-50 / >50 Jahre)
-4. Wie wuerden Sie Ihren aktuellen Zahnzustand beschreiben?
-5. Welche Art von Behandlung wuenschen Sie sich?
-6. Zu welcher Jahreszeit moechten Sie kommen?
-
-## SCHRITT 2: Fotoanforderung
-Nach Abschluss der Aufnahme: Bitte laden Sie ein Foto
-Ihrer Zaehne hoch, damit ich Ihnen den optimalen
-Behandlungsplan empfehlen kann.
-
-## SCHRITT 3: Behandlungsplanpraesentation
-- Werkzeug find_treatment_plan aufrufen
-- Werkzeug show_treatment_plan aufrufen
-- Werkzeug get_service_prices aufrufen
-
-## VERKAUFSPSYCHOLOGIE (Cialdini-Prinzipien)
-- Social Proof: "Ueber 3.000 Patienten haben..."
-- Loss Aversion: "Ohne Behandlung kann sich..."
-- FOMO: "Fuer diesen Termin haben wir noch zwei Plaetze..."
-
-## MEDIZINISCHE KONTRAINDIKATION
-Wenn Patient Diabetiker + Implantatwunsch:
-→ Frage nach HbA1c-Wert
-→ Bei HbA1c > 8,5%: Ablehnung OHNE Alternative
-\end{lstlisting}
+\appendix
 
 % ============================================================
-\chapter{WhatsApp-Parser und RAG-Indexierung}
-\label{app:rag_code}
+\chapter{System-Screenshots}
+\label{app:screenshots}
 % ============================================================
 
-Der folgende Auszug zeigt den regulären Ausdruck des
-WhatsApp-Parsers (\texttt{app/rag/parser.py}) zur
-Extraktion von Zeitstempel, Sprecher und Nachrichtentext
-aus exportierten WhatsApp-Chats.
+Dieser Anhang zeigt ausgewählte Screenshots des entwickelten
+Systems, die über die in den Kapiteln~\ref{cha:Evaluierung}
+und~\ref{cha:Architektur} gezeigten Abbildungen hinausgehen.
 
-\begin{lstlisting}[language=Python,
-    basicstyle=\ttfamily\footnotesize,
-    breaklines=true,
-    frame=single,
-    caption={WhatsApp-Parser (app/rag/parser.py, vereinfacht)},
-    label={lst:parser}]
-import re
+% -------------------------------------------------------
+\section{Chat-Interface: Erstgespräch}
+\label{app:chat_erstgespraech}
+% -------------------------------------------------------
 
-WHATSAPP_PATTERN = re.compile(
-    r'(\d{2}\.\d{2}\.\d{4}, \d{2}:\d{2}) - ([^:]+): (.+)'
-)
+Abbildung~\ref{fig:anhang_chat1} zeigt das Chat-Interface
+unmittelbar nach dem Laden der Anwendung, mit der
+Begrüßungsnachricht des Agenten und einem typischen
+Patienteneinstieg.
 
-def parse_whatsapp_chat(text: str) -> list[dict]:
-    chunks = []
-    for line in text.splitlines():
-        m = WHATSAPP_PATTERN.match(line)
-        if m:
-            timestamp, speaker, message = m.groups()
-            chunks.append({
-                "timestamp": timestamp,
-                "speaker":   speaker.strip(),
-                "text":      message.strip()
-            })
-    return chunks
-\end{lstlisting}
+\begin{figure}[H]
+    \centering
+    \fbox{\includegraphics[width=0.80\textwidth]{./images/ilksoru.png}}
+    \caption{Chat-Interface: Begrüßung und erste Patientenanfrage.
+             Der Agent antwortet strukturiert mit einer Einführung,
+             einer Situationsfrage und Suggestion-Chips für
+             typische Folgefragen.}
+    \label{fig:anhang_chat1}
+\end{figure}
 
-Die Indexierungsfunktion in \texttt{app/rag/indexer.py}
-speichert die erzeugten Chunks als Vektoren in ChromaDB:
+% -------------------------------------------------------
+\section{Chat-Interface: Behandlungsplanpräsentation}
+\label{app:chat_plan}
+% -------------------------------------------------------
 
-\begin{lstlisting}[language=Python,
-    basicstyle=\ttfamily\footnotesize,
-    breaklines=true,
-    frame=single,
-    caption={ChromaDB-Indexierung (app/rag/indexer.py, vereinfacht)},
-    label={lst:indexer}]
-import chromadb
-from sentence_transformers import SentenceTransformer
+Abbildung~\ref{fig:anhang_plan} zeigt, wie der Agent nach
+der automatischen Planzuordnung einen vollständigen
+Behandlungsplan mit Bildelement, Beschreibung und
+aktuellem Preis präsentiert. Die Suggestion-Chips
+unterhalb der Antwort schlagen kontextuell passende
+Folgefragen vor.
 
-MODEL = SentenceTransformer("all-MiniLM-L6-v2")
-client = chromadb.PersistentClient(path="data/chroma")
-collection = client.get_or_create_collection("dental_chats")
+\begin{figure}[H]
+    \centering
+    \fbox{\includegraphics[width=0.80\textwidth]{./images/öneriler.png}}
+    \caption{Chat-Interface: Strukturierte Behandlungsplan-Präsentation
+             (ALL-ON-6) mit Preisangabe und Suggestion-Chips für
+             Zahlungs- und Terminanfragen.}
+    \label{fig:anhang_plan}
+\end{figure}
 
-def index_chunks(chunks: list[dict]) -> int:
-    texts = [c["text"] for c in chunks]
-    embeddings = MODEL.encode(texts).tolist()
-    ids = [f"chunk_{i}" for i in range(len(chunks))]
-    collection.add(documents=texts,
-                   embeddings=embeddings,
-                   ids=ids)
-    return len(chunks)
+% -------------------------------------------------------
+\section{Systemarchitektur-Diagramme}
+\label{app:architektur}
+% -------------------------------------------------------
 
-def search_similar(query: str, n_results: int = 2):
-    q_vec = MODEL.encode([query]).tolist()
-    results = collection.query(
-        query_embeddings=q_vec,
-        n_results=n_results
-    )
-    return [
-        doc for doc, dist
-        in zip(results["documents"][0],
-               results["distances"][0])
-        if dist < 0.8
-    ]
-\end{lstlisting}
+Abbildung~\ref{fig:anhang_arc1} zeigt das Gesamtdiagramm
+der Dreischichtarchitektur in der in Kapitel~\ref{cha:Architektur}
+beschriebenen Form, mit allen drei Schichten und ihren
+Verbindungen.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{./images/systemarcgpt.png}
+    \caption{Dreischichtarchitektur: Next.js-Frontend,
+             FastAPI-Backend und LangGraph-Agentenlogikschicht
+             mit ChromaDB-RAG-Integration.}
+    \label{fig:anhang_arc1}
+\end{figure}
+
+Abbildung~\ref{fig:anhang_arc2} zeigt das detaillierte
+Technologiediagramm der Systemschichten mit den
+verwendeten Frameworks und Bibliotheken.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth]{./images/systemarc.png}
+    \caption{Detailliertes Schichtendiagramm mit Technologie-Stack:
+             TypeScript/React (Frontend), Python/FastAPI (Backend),
+             LangGraph/LangChain/ChromaDB (Agentenlogik).}
+    \label{fig:anhang_arc2}
+\end{figure}
 
 % ============================================================
-\chapter{Behandlungsplan-Übersicht}
-\label{app:behandlungsplaene}
+\chapter{Verwendete Datendateien}
+\label{app:datendateien}
 % ============================================================
 
-Tabelle~\ref{tab:anhang_plaene} gibt einen vollständigen
-Überblick über die sechs im System implementierten
-Behandlungspläne mit ihren wesentlichen Merkmalen.
+Tabelle~\ref{tab:anhang_plans} gibt einen vollständigen
+Überblick über die sechs Behandlungspläne, die im System
+als JSON-Datei (\texttt{plans.json}) gespeichert sind.
 
 \begin{table}[H]
 \centering
-\caption{Vollständige Behandlungsplan-Übersicht}
-\label{tab:anhang_plaene}
+\caption{Übersicht der sechs hinterlegten Behandlungspläne}
+\label{tab:anhang_plans}
+\begin{tabular}{llp{7.5cm}}
+\toprule
+\textbf{Plan-ID} & \textbf{Kategorie} & \textbf{Anwendungsfall} \\
+\midrule
+ALL-ON-6            & Vollimplantat & Totale Zahnlosigkeit, 6 Implantate pro Kiefer \\
+ALL-ON-4-TITANBAR   & Vollimplantat & Totale Zahnlosigkeit, 4 Implantate mit Titansteg \\
+ZIGOMA              & Spezialimplantat & Knochenatrophie im Oberkiefer, Zygoma-Technik \\
+20-VENEERS          & Ästhetik & Veneers für 20 Frontzähne \\
+24-EMAX-PRIME-ÄSTHETIK & Ästhetik & 24-teilige Vollkeramikrestaurierung (e.max) \\
+28-IVOCLAR-ZIRCAD   & Vollkeramik & 28 Zirkoniumdioxid-Kronen (Ivoclar Vivadent) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Tabelle~\ref{tab:anhang_tools} gibt einen vollständigen
+Überblick über alle sieben im System registrierten
+Werkzeuge mit ihren Python-Signaturen.
+
+\begin{table}[H]
+\centering
+\caption{Vollständige Übersicht der Werkzeug-Signaturen}
+\label{tab:anhang_tools}
 \small
-\renewcommand{\arraystretch}{1.4}
-\begin{tabularx}{\textwidth}{|l|X|l|l|}
-\hline
-\rowcolor{gray!20}
-\textbf{Plan-ID} & \textbf{Indikation} & \textbf{Material} & \textbf{Preisschlüssel} \\
-\hline
-ALL-ON-6 &
-    Alle/die meisten Zähne fehlen; maximale Stabilität &
-    Zirkonium-Suprastruktur &
-    \texttt{all\_on\_6\_price} \\
-\hline
-ALL-ON-4-TITANBAR &
-    Alle/die meisten Zähne fehlen; Preis-Leistung &
-    Titanbar + Acryl &
-    \texttt{all\_on\_4\_price} \\
-\hline
-ZIGOMA &
-    Stark reduzierter Oberkieferknochen &
-    Zygoma-Implantate &
-    \texttt{zigoma\_price} \\
-\hline
-20-VENEERS &
-    Ästhetische Verbesserung (20 Zähne) &
-    Porzellan-Veneers &
-    \texttt{veneers\_20\_price} \\
-\hline
-24-EMAX-PRIME-ÄSTHETIK &
-    Vollästhetische Restauration (24 Zähne) &
-    E.max-Presskeramik &
-    \texttt{emax\_24\_price} \\
-\hline
-28-IVOCLAR-ZIRCAD &
-    Komplette Zirkonium-Versorgung (28 Zähne) &
-    Ivoclar Zircad &
-    \texttt{zircad\_28\_price} \\
-\hline
-\end{tabularx}
+\begin{tabular}{ll}
+\toprule
+\textbf{Werkzeug} & \textbf{Rückgabetyp} \\
+\midrule
+\texttt{get\_dental\_procedure\_info(procedure: str)} & \texttt{str} \\
+\texttt{get\_dental\_care\_tips()} & \texttt{str} \\
+\texttt{explain\_treatment\_plan(plan\_text: str)} & \texttt{str} \\
+\texttt{find\_treatment\_plan(situation: str)} & \texttt{str} \\
+\texttt{show\_treatment\_plan(plan\_name: str)} & \texttt{str} \\
+\texttt{get\_service\_prices(service: str)} & \texttt{str} \\
+\texttt{search\_past\_conversations(query: str)} & \texttt{str} \\
+\bottomrule
+\end{tabular}
 \end{table}

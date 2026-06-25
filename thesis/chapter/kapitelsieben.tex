@@ -1,151 +1,147 @@
 %!TEX root = ../main.tex
-\chapter{Fazit}
+\chapter{Fazit und Ausblick}
 \label{cha:Fazit}
 
-Ziel dieser Bachelorarbeit war die Entwicklung eines
-autonomen KI-Verkaufsassistenten namens \textit{Reyna}
-für die Dentalbranche, der Patienten rund um die Uhr
-strukturiert beraten, den optimalen Behandlungsplan
-empfehlen und Einwände verkaufspsychologisch fundiert
-behandeln kann. Das entwickelte System kombiniert das
-Sprachmodell GPT-4o-mini (via OpenRouter) mit einem
-LangGraph-basierten ReAct-Agenten, sieben spezialisierten
-Werkzeugen, einer RAG-Pipeline auf Basis realer
-WhatsApp-Patientengespräche und einem strukturierten
-Systemprompt mit kodierten Cialdini-Prinzipien zu einer
-kohärenten, dreischichtigen Systemarchitektur.
-
-Die drei in Kapitel~\ref{cha:Einleitung} definierten
-Erfolgskriterien wurden vollständig erfüllt: Das System
-führt eine vollständige sechsstufige Patientenaufnahme
-durch, wählt in allen sechs Fällen korrekt den passenden
-Behandlungsplan aus und behandelt die
-HbA1c-Kontraindikationsregel konsistent und ohne
-menschliches Eingreifen. Die Auswertung anhand der
-strukturierten Testszenarien
-(Kapitel~\ref{cha:Evaluierung}) bestätigte, dass alle
-38~Werkzeugaufrufe erfolgreich ausgeführt und alle drei
-Forschungsfragen positiv beantwortet wurden.
-
-Im Vergleich zu den in Kapitel~\ref{cha:StandDerTechnik}
-besprochenen verwandten Arbeiten zeichnet sich der
-entwickelte Ansatz durch drei wesentliche Merkmale aus:
-Erstens ergänzt die RAG-Pipeline auf Basis von
-220~indexierten Chunks aus realen WhatsApp-Gesprächen
-das Sprachmodell um klinikspezifisches Erfahrungswissen,
-das in keinem der untersuchten Systeme implementiert ist.
-Zweitens wird die HbA1c-Kontraindikationsregel nicht als
-optionale Empfehlung, sondern als verbindliche
-Systemprompt-Regel umgesetzt -- was medizinische
-Sicherheit ohne menschliche Supervisionsebene gewährleistet.
-Drittens ermöglicht das dynamische Preissystem über
-\texttt{prices.json} die sofortige Aktualisierung aller
-Behandlungspreise ohne Code-Deployment.
-
-Die in Kapitel~\ref{cha:Einleitung} formulierten
-Forschungsfragen lassen sich anhand der Implementierung
-und Evaluierung wie folgt beantworten:
-
-\textbf{FF1 (ReAct-Agent für strukturierten Gesprächsfluss):}
-Die Evaluierung zeigt, dass der LangGraph-basierte
-ReAct-Agent den sechsstufigen Dental-Verkaufsgesprächsfluss
-in allen Testdurchläufen vollständig und korrekt
-durchführte. Die HbA1c-Kontraindikationsregel wurde in
-allen Testfällen konsistent angewandt. Die
-Forschungsfrage wird positiv beantwortet: Ein
-LLM-basierter ReAct-Agent ist in der Lage, einen
-strukturierten, mehrstufigen Dental-Verkaufsfluss
-autonom zu steuern.
-
-\textbf{FF2 (Werkzeugarchitektur für RAG, Behandlungsplan und Preis):}
-Die sieben Werkzeuge bildeten eine effiziente,
-orchestrierte Architektur. \texttt{find\_treatment\_plan}
-wählte in 6/6~Szenarien den korrekten Plan aus;
-\texttt{search\_past\_conversations} lieferte in
-90~\% der Fälle relevante historische Gesprächspassagen;
-\texttt{get\_service\_prices} las in allen Fällen den
-aktuellen Preis korrekt aus \texttt{prices.json}.
-Die Forschungsfrage wird positiv beantwortet.
-
-\textbf{FF3 (Cialdini-Integration im Systemprompt):}
-Die Cialdini-Prinzipien wurden vom Agenten korrekt
-und kontextsensitiv eingesetzt -- insbesondere
-Loss Aversion bei Preiseinwänden und Social Proof bei
-der Behandlungsplanpräsentation. Eine systematische
-quantitative Messung der verkaufspsychologischen Wirkung
-erfordert jedoch Nutzer-A/B-Tests, die im Rahmen dieser
-Arbeit nicht durchgeführt wurden.
+Im Folgenden wird die vorliegende Arbeit zusammengefasst und
+ein Ausblick auf weiterführende Entwicklungen gegeben.
+Zunächst beantwortet Abschnitt~\ref{sec:fazit_forschungsfragen}
+die drei in der Einleitung formulierten Forschungsfragen.
+Abschnitt~\ref{sec:fazit_beitrag} ordnet die geleistete Arbeit
+in den wissenschaftlichen Kontext ein. Abschnitt~\ref{sec:ausblick}
+skizziert konkrete Erweiterungsmöglichkeiten für das entwickelte
+System.
 
 % ============================================================
-\section{Ausblick und zukünftige Arbeiten}
-\label{sec:zukuenftige_arbeit}
+\section{Beantwortung der Forschungsfragen}
+\label{sec:fazit_forschungsfragen}
 % ============================================================
 
-Aufgrund der in Abschnitt~\ref{sec:eval_grenzen}
-identifizierten Einschränkungen ergeben sich mehrere
-Ansätze für die Weiterentwicklung des Systems.
+\paragraph{FF1: Autonome Patientenführung durch einen KI-Agenten.}
+\textit{Inwieweit kann ein LLM-basierter Agent Patienten
+autonom durch das Erstgespräch führen und dabei
+praxisspezifische Informationen korrekt vermitteln?}
 
-\paragraph{Sprachassistent (Voice Feature).}
-Das Modul \texttt{backend/voice\_stub.py} enthält
-bereits den vollständigen Rahmen für eine
-Text-to-Speech- und Speech-to-Text-Integration
-(\texttt{VOICE\_FEATURE\_ENABLED = False}). Die
-Aktivierung dieses Features würde Reyna zu einem
-vollständig sprachgesteuerten Beratungsassistenten
-machen -- besonders relevant für Patienten, die
-lieber sprechen als schreiben. Als nächster
-Entwicklungsschritt kann die Integration eines
-Dienstes wie OpenAI Whisper (Transkription) und
-ElevenLabs (Sprachausgabe) erfolgen.
+Die Evaluation in Kapitel~\ref{cha:Evaluierung} zeigt, dass der entwickelte LangGraph-basierte ReAct-Agent in der Lage ist, selbstständig ein strukturiertes Erstgespräch mit Patienten zu führen. Mithilfe von sieben spezifischen Tools kann der Agent die geeignete Behandlungsoption ermitteln (\texttt{find\_treatment\_plan}),
+den zugehörigen Behandlungsplan mit Bild und Preisen präsentieren
+(\texttt{show\_treatment\_plan}), Verfahrensdetails erläutern
+(\texttt{get\_dental\_procedure\_info}) und aktuelle Preise
+abrufen (\texttt{get\_service\_prices}). Alle 33 Werkzeugaufrufe
+in den sechs definierten Testszenarien wurden erfolgreich
+ausgeführt. FF1 ist damit positiv beantwortet.
 
-\paragraph{Mehrbenutzerunterstützung und Cloud-Deployment.}
-Der globale Serverstatus sollte durch eine
-sitzungsbasierte Architektur mit einer datenbankgestützten
-Persistenzschicht ersetzt werden -- beispielsweise
-PostgreSQL für Patientendaten und Redis für
-Sitzungscaches. Ein HTTPS-gesichertes
-Cloud-Deployment (z.\,B.\ auf AWS oder Azure) wäre
-für den produktiven Einsatz in Dentalzentren
-erforderlich und müsste DSGVO-Anforderungen erfüllen.
+\paragraph{FF2: Qualitätsverbesserung durch RAG.}
+\textit{Wie verbessert die RAG-Komponente die Qualität der Antworten des Agenten im Vergleich zu einem reinen LLM-Ansatz?}
 
-\paragraph{Erweiterung der RAG-Datenbasis.}
-Die aktuelle ChromaDB-Kollektion umfasst 220~Chunks
-aus 15~WhatsApp-Gesprächen. Eine Erweiterung auf
-mehrere hundert Gespräche würde die semantische
-Abdeckung und die Relevanz der RAG-Antworten erheblich
-verbessern. Zudem könnte ein Admin-Panel implementiert
-werden, das dem Klinikpersonal das einfache
-Hochladen neuer Gespräche und die Auslösung einer
-Neu-Indexierung über die Weboberfläche ermöglicht.
+Das von uns entwickelte RAG-System speichert reale WhatsApp-Konversationen der Zahnarztpraxis Reyna in einer ChromaDB-Vektordatenbank.
+Mithilfe des \texttt{all-MiniLM-L6-v2}-Satztransformators wird eine semantische Suche durchgeführt, die thematisch ähnliche Konversationssegmente als Kontextvorlagen zurückgibt.
+Der Agent nutzt diese Konversationsbeispiele, um seinen Kommunikationsstil an den der Praxis anzupassen – ein Vorteil, den ein parametrisches LLM ohne Retrieval-Komponente nicht erreichen kann. Die Trefferrate des RAG-Systems lag bei ca.\ 80\,\% für relevante Treffer bei einem Distanzschwellenwert von
+$d < 0{,}8$. FF2 ist damit bejaht, mit dem Vorbehalt, dass
+die Qualität des RAG-Systems mit einem größeren
+Gesprächskorpus weiter steigt.
 
-\paragraph{Quantitative A/B-Evaluierung der Cialdini-Prinzipien.}
-Um die verkaufspsychologische Wirkung der Cialdini-Prinzipien
-im Systemprompt empirisch zu belegen, könnte ein
-A/B-Test mit zwei Gruppen (mit/ohne Cialdini-Prompts)
-und realen Patienten als Testpersonen durchgeführt
-werden. Als Metriken bieten sich Konversionsrate,
-Gesprächsdauer und Kundenzufriedenheitsbewertungen an.
+\paragraph{FF3: Einschränkungen und Gegenmaßnahmen.}
+\textit{Welche technischen und praktischen Einschränkungen gibt es, und wie können diese durch die Systemgestaltung reduziert werden?}
 
-\paragraph{Lokales Sprachmodell für datenschutzsensiblen Betrieb.}
-Um die Abhängigkeit von externen API-Diensten zu
-reduzieren und Patientendaten lokal zu verarbeiten,
-könnte die Unterstützung lokal ausgeführter
-Sprachmodelle über \textit{Ollama} integriert werden.
-Dies wäre insbesondere für Kliniken relevant, die
-aus Datenschutzgründen keine Patientendaten an externe
-Cloud-Dienste senden dürfen.
+Die identifizierten Einschränkungen und die umgesetzten
+Gegenmaßnahmen lassen sich wie folgt zusammenfassen:
+
+\begin{itemize}
+    \item \textbf{Einzelbenutzerbetrieb} (globaler Zustand):
+    Durch eine sessionbasierte Zustandsverwaltung lösbar.
+    \item \textbf{API-Ratenbegrenzungen}: Durch die
+    dreistufige Multi-Provider-Fallback-Strategie
+    (GPT-4o-mini $\rightarrow$ Gemini~2.0~Flash
+    $\rightarrow$ LLaMA~3.3-70b-versatile) abgemildert.
+    \item \textbf{Keine Bildanalyse}: Durch klare
+    Kommunikation im Agenten-Systemprompt (Weiterleitung
+    an Ärzteteam) transparent gemacht.
+    \item \textbf{Kleine RAG-Datenbasis}: Durch die
+    einfache Neuindexierung über den
+    \texttt{/api/index-conversations}-Endpunkt ist
+    das System darauf ausgelegt, mit wachsendem
+    Gesprächskorpus kontinuierlich besser zu werden.
+\end{itemize}
+
+% ============================================================
+\section{Wissenschaftlicher Beitrag}
+\label{sec:fazit_beitrag}
+% ============================================================
+
+Ziel dieser Bachelorarbeit war die Entwicklung eines KI-gestützten Verkaufsunterstützungstools für die Zahnarztpraxis Reyna Dental, das Patienten während der Erstberatung selbstständig berät und auf Basis realer Konsultationen in der Praxis geeignete Behandlungspläne präsentiert. Das entwickelte System kombiniert einen LangGraph-basierten ReAct-Agenten mit einer ChromaDB-RAG-Pipeline, sieben spezialisierten zahnmedizinischen Tools und einer dreistufigen, anbieterübergreifenden LLM-Strategie zu einer kohärenten dreischichtigen Architektur.
+
+Die vorliegende Arbeit leistet folgende wissenschaftliche
+Beiträge:
+
+\begin{itemize}
+
+    \item \textbf{Domänenangepasste RAG-Architektur für
+    Dentalkliniken:} Das entwickelte System zeigt, wie
+    WhatsApp-Patientengespräche einer Zahnarztpraxis als
+    domänenspezifische Wissensbasis für ein RAG-System
+    genutzt werden können. Die entwickelte Pipeline
+    (\texttt{parser.py} + \texttt{indexer.py}) ist so
+    gestaltet, dass sie auf andere Praxen übertragen
+    werden kann.
+
+    \item \textbf{Hybride Werkzeugstrategie für
+    Verkaufsberatung:} Die Kombination aus statischem
+Fachwissen (JSON-Datendateien), semantischer Suche
+(ChromaDB) und LLM-Generierung zeigt, wie heterogene
+Wissensquellen in einem einzigen Agenten kombiniert werden können.
+
+    \item \textbf{Multi-Provider-LLM-Strategie:}
+    Eine dreistufige Fallback-Architektur ist eine portable
+    Lösung für Produktionsumgebungen, in denen
+    Fehlertoleranz der LLM-API erforderlich ist.
+
+    \item \textbf{Multimodale Eingabeverarbeitung:} Die
+    integrierte Datei-Upload-Verarbeitung mit
+    Text-Extraktion aus PDFs und DOCX-Dateien erweitert
+    das Anwendungsspektrum konversationeller KI-Systeme im
+    Gesundheitsbereich.
+
+\end{itemize}
+
+% ============================================================
+\section{Ausblick}
+\label{sec:ausblick}
+% ============================================================
+
+Das entwickelte System bietet mehrere konkrete
+Ansatzpunkte für weiterführende Entwicklungen.
+
+\paragraph{Mehrbenutzer-Architektur.}
+Die aktuelle Implementierung mit globalem Zustand kann
+auf eine sitzungsbasierte Architektur mit eindeutigen Sitzungs-IDs migriert werden. Jedem Patienten würde dann
+ein eigener, isolierter Gesprächskontext zugewiesen,
+wodurch die Webanwendungen mehrere gleichzeitige Benutzer unterstützen könnten.
+
+\paragraph{Integration von Dental-Bilddiagnose.}
+Durch den Einsatz multimodaler LLMs (z. B. GPT-4o mit Bildverarbeitung) können hochgeladene Röntgenbilder und Patientenfotos direkt mittels Bildanalyse ausgewertet werden. Dies würde die Beratungstiefe erheblich erweitern und KI-gestützte Vordiagnosen ermöglichen -- als Ergänzung, nicht als Ersatz für eine professionelle zahnärztliche Diagnose \citep{Schwendicke2021}.
+
+\paragraph{Mehrsprachigkeit.}
+Da Zahnarztpraxen, die im internationalen Medizintourismus tätig sind, häufig Patienten aus verschiedenen Ländern behandeln, ließe sich die Erweiterung des Systems um weitere Sprachen (Englisch, Arabisch, Russisch) problemlos umsetzen: Systemhinweise, Werkzeugbeschreibungen und Datendateien müssten übersetzt werden, das System selbst jedoch nicht.
+
+\paragraph{Wachsende RAG-Wissensbasis.}
+Mit zunehmenden WhatsApp-Exportdateien verbessert
+sich die RAG-Retrieval-Rate kontinuierlich. Ergänzend
+könnten strukturierte Patientenfeedbacks, FAQ-Seiten der
+Praxis oder wissenschaftliche Leitlinien indexiert werden,
+um das Wissensspektrum des Systems gezielt zu erweitern.
+
+\paragraph{Datenschutz und Explainability.}
+Für die klinische Validierung müssen Maßnahmen ergriffen werden,
+um die Nachvollziehbarkeit der Agenten-Entscheidungen zu gewährleisten
+(Erklärbarkeit) und den Datenschutz sicherzustellen (DSGVO-konforme
+Protokollierung, anonyme WhatsApp-Konversationen vor der
+Indexierung). Weitere
+Forschung ist in diesem Bereich erforderlich, die über den Rahmen
+dieser Arbeit hinausgeht.
+
+\paragraph{Bewertungsstudie mit echten Patienten.}
+Die szenariobasierte Evaluation in dieser Arbeit liefert erste Einblicke in die Systemqualität. Eine formalisierte Nutzerstudie mit realen Patienten und standardisierten Evaluierungsinstrumenten (z. B. der System Usability Scale) würde eine breitere empirische Grundlage für die Ergebnisse bieten.
 
 \medskip
 
-Zusammenfassend zeigt diese Arbeit, dass ein
-LLM-basierter ReAct-Agent in Kombination mit einer
-spezialisierten Werkzeugarchitektur, einer RAG-Pipeline
-auf Basis realer Patientengespräche und kodierten
-Verkaufspsychologie-Prinzipien eine tragfähige Grundlage
-für autonome Dental-Verkaufsassistenten bietet. Das
-identifizierte Entwicklungspotenzial -- insbesondere
-Mehrbenutzerunterstützung, Sprachassistenz und
-A/B-Evaluierung der Verkaufspsychologie -- verdeutlicht,
-dass die agentenbasierte Dental-Beratung noch erhebliches
-Forschungspotenzial für robustere, skalierbarere und
-empirisch validierte Systeme birgt.
+
+Zusammenfassend zeigt diese Arbeit, dass ein LangGraph-basierter ReAct-Agent mit einer domänenspezifischen RAG-Pipeline und spezialisierten zahnmedizinischen Werkzeugen eine praktikable Infrastruktur für KI-gestützte Patientenberatung in der Zahnmedizin bietet. Das identifizierte Entwicklungspotenzial verdeutlicht, dass agentenbasierte Dialogsysteme im Gesundheitswesen noch in einem frühen Stadium sind und erhebliches Forschungspotenzial für robustere, skalierbare und vielseitigere Systeme besteht.
